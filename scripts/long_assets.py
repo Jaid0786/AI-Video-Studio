@@ -27,7 +27,7 @@ MAX_RATE = 8  # fastest speaking rate (+8%) before we give up
 SAMPLE_RATE = 44100
 
 
-async def speak(text: str, rate: int, path: Path):
+async def speak_once(text: str, rate: int, path: Path):
     """Writes one MP3 and returns the word timings as (start, end) seconds."""
     import edge_tts
 
@@ -45,6 +45,20 @@ async def speak(text: str, rate: int, path: Path):
     if not words:
         raise SystemExit(f"The voice service returned no word timings for: {text}")
     return words
+
+
+async def speak(text: str, rate: int, path: Path):
+    """Retry transient TTS failures with a fresh connection and bounded backoff."""
+    for attempt in range(5):
+        try:
+            return await speak_once(text, rate, path)
+        except (Exception, SystemExit) as error:
+            path.unlink(missing_ok=True)
+            if attempt == 4:
+                raise
+            delay = 5 * 2 ** attempt
+            print(f"TTS retry {attempt + 1}/4 for {path.name}: {type(error).__name__}; waiting {delay}s", flush=True)
+            await asyncio.sleep(delay)
 
 
 async def fit_voice():
