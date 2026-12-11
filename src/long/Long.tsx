@@ -86,7 +86,8 @@ const Background: React.FC = () => {
           backgroundImage:
             "linear-gradient(rgba(53,224,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(53,224,255,0.06) 1px, transparent 1px)",
           backgroundSize: "80px 80px",
-          transform: `translateY(${(frame * 0.4) % 80}px)`,
+          transform: `perspective(900px) rotateX(48deg) scale(1.8) translateY(${(frame * 0.4) % 80}px)`,
+          transformOrigin: "50% 80%",
         }}
       />
       <div
@@ -119,6 +120,16 @@ const Background: React.FC = () => {
   );
 };
 
+const BrandOverlay: React.FC = () => {
+  const f = useCurrentFrame();
+  return <AbsoluteFill style={{pointerEvents:"none"}}>
+    <div style={{position:"absolute",right:70,top:32,display:"flex",alignItems:"center",gap:18,color:"#dceaff",fontSize:22,letterSpacing:3}}>
+      <div style={{border:"2px solid #35e0ff",borderRadius:12,padding:"8px 12px",fontWeight:900,boxShadow:"0 0 24px #35e0ff55"}}>KV</div>KATARIA VERSE
+    </div>
+    <div style={{position:"absolute",left:70,bottom:28,color:"#9aa7bd",fontSize:18,letterSpacing:2,opacity:0.7+0.15*Math.sin(f/45)}}>EXPLORE AI. UNLOCK THE FUTURE.</div>
+  </AbsoluteFill>;
+};
+
 const TitleScene: React.FC<{ scene: Scene; local: number }> = ({
   scene,
   local,
@@ -138,7 +149,7 @@ const TitleScene: React.FC<{ scene: Scene; local: number }> = ({
       <div
         style={{ fontSize: 40, color: "#35e0ff", letterSpacing: 6, opacity: s }}
       >
-        AI TOOLS
+        KATARIA VERSE · AI TOOLS
       </div>
       <div
         style={{
@@ -337,7 +348,7 @@ const ToolScene: React.FC<{ scene: Scene; local: number; length: number }> = ({
             style={{
               width: 780,
               opacity: panel,
-              transform: `scale(${0.95 + 0.05 * panel})`,
+              transform: `perspective(1600px) rotateY(${(1-panel)*-12+Math.sin(local/180)*1.5}deg) scale(${0.95 + 0.05 * panel})`,
               background: "rgba(10,14,24,0.9)",
               border: `1px solid ${accent}55`,
               borderRadius: 28,
@@ -349,7 +360,7 @@ const ToolScene: React.FC<{ scene: Scene; local: number; length: number }> = ({
             }}
           >
             <div style={{ fontSize: 26, color: MUTED, letterSpacing: 2 }}>
-              LIVE DEMO
+              ILLUSTRATIVE DEMO · NOT LIVE
             </div>
             <div
               style={{
@@ -467,6 +478,7 @@ export const LongVideo: React.FC<Props> = ({
   return (
     <AbsoluteFill style={{ fontFamily: FONT }}>
       <Background />
+      <BrandOverlay />
       {scenes.map(({ scene, from, length }) => (
         <Sequence key={scene.id} from={from} durationInFrames={length}>
           <SceneLayer scene={scene} length={length} />
@@ -479,7 +491,7 @@ export const LongVideo: React.FC<Props> = ({
           <Audio src={staticFile(v.src)} />
         </Sequence>
       ))}
-      {music && <Audio src={staticFile(music)} volume={0.12} />}
+      {music && <Audio src={staticFile(music)} volume={0.07} />}
     </AbsoluteFill>
   );
 };
