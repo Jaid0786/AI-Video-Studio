@@ -1,0 +1,85 @@
+name: KATARIA VERSE — Upload Long Video
+on:
+  workflow_dispatch:
+    inputs:
+      rendering_run_id:
+        description: Approved rendering run
+        required: true
+        default: '48851472541'
+      execution_mode:
+        type: choice
+        options: [validate, upload]
+        default: validate
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: kataria-long-upload
+  cancel-in-progress: false
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ inputs.rendering_run_id }}
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+      LONG_YOUTUBE_CHANNEL_ID: ${{ secrets.LONG_YOUTUBE_CHANNEL_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install google-api-python-client google-auth pillow
+      - name: Test modules
+        run: |
+          python -m compileall -q scripts/long*.py scripts/upload_long.py
+          python -m unittest discover -s tests -p 'test_long*.py' -v
+      - name: Verify approved source and download
+        run: |
+          test "$RUN_ID" = 48851472541
+          mkdir -p out
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > out/source-run.json
+          jq -e '.conclusion == "success" and .head_sha == "b31253e4ad48c211b6e7637c7b472b3e00d00141"' out/source-run.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts" > out/source-artifacts.json
+          jq -e 'any(.artifacts[]; .id == 16561669971 and .name == "long-video" and .expired == false) and any(.artifacts[]; .id == 16563911081 and .name == "duration-report" and .expired == false)' out/source-artifacts.json
+          gh run download "$RUN_ID" -n long-video -D out
+          gh run download "$RUN_ID" -n duration-report -D out
+          gh api "repos/$GITHUB_REPOSITORY/contents/src/long/script.json?ref=b31253e4ad48c211b6e7637c7b472b3e00d00141" --jq .content | base64 -d > out/original-script.json
+      - name: Validate media and generate SEO
+        run: python scripts/long_upload_prepare.py
+      - name: Verify authorized channel
+        run: |
+          python - <<'PY'
+          import os
+          from google.oauth2.credentials import Credentials
+          from googleapiclient.discovery import build
+          for name in ("YOUTUBE_CLIENT_ID","YOUTUBE_CLIENT_SECRET","YOUTUBE_REFRESH_TOKEN","LONG_YOUTUBE_CHANNEL_ID"):
+              if not os.environ.get(name): raise SystemExit("Missing secret: "+name)
+          c=Credentials(None,refresh_token=os.environ["YOUTUBE_REFRESH_TOKEN"],token_uri="https://oauth2.googleapis.com/token",client_id=os.environ["YOUTUBE_CLIENT_ID"],client_secret=os.environ["YOUTUBE_CLIENT_SECRET"])
+          items=build("youtube","v3",credentials=c,cache_discovery=False).channels().list(part="id",mine=True).execute()["items"]
+          if len(items)!=1 or items[0]["id"]!=os.environ["LONG_YOUTUBE_CHANNEL_ID"]: raise SystemExit("Target channel mismatch")
+          print("Authorized target channel verified")
+          PY
+      - name: Private upload
+        if: inputs.execution_mode == 'upload'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python scripts/upload_long.py --run-id "$RUN_ID" --artifact-id 16561669971
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: long-upload-reports
+          path: |
+            out/*.json
+            out/long-thumbnail.png
+          retention-days: 7
