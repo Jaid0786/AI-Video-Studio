@@ -1,0 +1,524 @@
+import {
+  AbsoluteFill,
+  Audio,
+  Composition,
+  Sequence,
+  interpolate,
+  spring,
+  staticFile,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
+import script from "./script.json";
+
+type Demo = { question: string; answer: string; source: string };
+type Scene = {
+  id: string;
+  kind: "title" | "note" | "tool";
+  seconds: number;
+  title?: string;
+  subtitle?: string;
+  points?: string[];
+  number?: number;
+  name?: string;
+  accent?: string;
+  tagline?: string;
+  steps?: string[];
+  demo?: Demo;
+  captions: string[];
+};
+type Props = {
+  durations: number[];
+  voice: { src: string; from: number }[];
+  captions: { text: string; from: number; to: number }[];
+  music: string | null;
+};
+
+const FPS = script.fps;
+const FONT = "'Noto Sans', 'Noto Sans Devanagari', sans-serif";
+const SCENES = script.scenes as Scene[];
+const BG = "#07090f";
+const TEXT = "#f4f7fb";
+const MUTED = "#9aa7bd";
+const CARD = "rgba(255,255,255,0.06)";
+const BORDER = "rgba(255,255,255,0.12)";
+
+const clamp = {
+  extrapolateLeft: "clamp" as const,
+  extrapolateRight: "clamp" as const,
+};
+
+const DEFAULT_DURATIONS = SCENES.map((s) => Math.round(s.seconds * FPS));
+const TOTAL_FRAMES = DEFAULT_DURATIONS.reduce((a, b) => a + b, 0);
+
+// Estimated subtitle timing for Studio preview. The render workflow replaces it
+// with real word timings from the voiceover.
+let cursor = 0;
+const DEFAULT_CAPTIONS = SCENES.flatMap((s, i) => {
+  const start = cursor;
+  const len = DEFAULT_DURATIONS[i];
+  cursor += len;
+  return s.captions.map((text, j) => ({
+    text,
+    from: start + Math.round((len * j) / s.captions.length),
+    to: start + Math.round((len * (j + 1)) / s.captions.length),
+  }));
+});
+
+const DEFAULT_PROPS: Props = {
+  durations: DEFAULT_DURATIONS,
+  voice: [],
+  captions: DEFAULT_CAPTIONS,
+  music: null,
+};
+
+const fade = (local: number, length: number) =>
+  interpolate(local, [0, 12, length - 12, length], [0, 1, 1, 0], clamp);
+
+const Background: React.FC = () => {
+  const frame = useCurrentFrame();
+  const drift = Math.sin(frame / 90) * 60;
+  const drift2 = Math.cos(frame / 120) * 80;
+  return (
+    <AbsoluteFill style={{ background: BG, overflow: "hidden" }}>
+      <AbsoluteFill
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(53,224,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(53,224,255,0.06) 1px, transparent 1px)",
+          backgroundSize: "80px 80px",
+          transform: `translateY(${(frame * 0.4) % 80}px)`,
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          width: 900,
+          height: 900,
+          left: -200 + drift,
+          top: -300 + drift2,
+          borderRadius: "50%",
+          background:
+            "radial-gradient(circle, rgba(53,224,255,0.25), transparent 70%)",
+          filter: "blur(40px)",
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          width: 800,
+          height: 800,
+          right: -250 - drift,
+          bottom: -300 - drift2,
+          borderRadius: "50%",
+          background:
+            "radial-gradient(circle, rgba(167,139,250,0.22), transparent 70%)",
+          filter: "blur(40px)",
+        }}
+      />
+    </AbsoluteFill>
+  );
+};
+
+const TitleScene: React.FC<{ scene: Scene; local: number }> = ({
+  scene,
+  local,
+}) => {
+  const { fps } = useVideoConfig();
+  const s = spring({ frame: local - 4, fps, config: { damping: 14, stiffness: 120 } });
+  const sub = interpolate(local, [30, 50], [0, 1], clamp);
+  return (
+    <AbsoluteFill
+      style={{
+        justifyContent: "center",
+        alignItems: "center",
+        textAlign: "center",
+        padding: 120,
+      }}
+    >
+      <div
+        style={{ fontSize: 40, color: "#35e0ff", letterSpacing: 6, opacity: s }}
+      >
+        AI TOOLS
+      </div>
+      <div
+        style={{
+          fontSize: 132,
+          fontWeight: 800,
+          color: TEXT,
+          lineHeight: 1.1,
+          marginTop: 20,
+          opacity: s,
+          transform: `scale(${0.9 + 0.1 * s})`,
+        }}
+      >
+        {scene.title}
+      </div>
+      <div style={{ fontSize: 52, color: MUTED, marginTop: 30, opacity: sub }}>
+        {scene.subtitle}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const NoteScene: React.FC<{ scene: Scene; local: number }> = ({
+  scene,
+  local,
+}) => {
+  const { fps } = useVideoConfig();
+  const head = spring({ frame: local, fps, config: { damping: 18 } });
+  return (
+    <AbsoluteFill
+      style={{ justifyContent: "center", alignItems: "center", padding: 140 }}
+    >
+      <div
+        style={{
+          fontSize: 80,
+          fontWeight: 700,
+          color: TEXT,
+          marginBottom: 60,
+          opacity: head,
+          transform: `translateY(${(1 - head) * 30}px)`,
+        }}
+      >
+        {scene.title}
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 28, width: 1300 }}>
+        {(scene.points ?? []).map((p, i) => {
+          const t = spring({
+            frame: local - 20 - i * 14,
+            fps,
+            config: { damping: 16 },
+          });
+          return (
+            <div
+              key={p}
+              style={{
+                opacity: t,
+                transform: `translateX(${(1 - t) * -80}px)`,
+                background: CARD,
+                border: `1px solid ${BORDER}`,
+                borderRadius: 24,
+                padding: "28px 40px",
+                fontSize: 46,
+                color: TEXT,
+                display: "flex",
+                alignItems: "center",
+                gap: 28,
+              }}
+            >
+              <div
+                style={{
+                  width: 16,
+                  height: 16,
+                  borderRadius: 8,
+                  background: "#35e0ff",
+                  boxShadow: "0 0 20px #35e0ff",
+                }}
+              />
+              {p}
+            </div>
+          );
+        })}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const ToolScene: React.FC<{ scene: Scene; local: number; length: number }> = ({
+  scene,
+  local,
+  length,
+}) => {
+  const { fps } = useVideoConfig();
+  const accent = scene.accent ?? "#35e0ff";
+  const head = spring({ frame: local, fps, config: { damping: 18 } });
+  const steps = scene.steps ?? [];
+  const demo = scene.demo;
+  const qLen = demo ? demo.question.length : 0;
+  const demoAt = Math.round(length * 0.42);
+  const typeEnd = demoAt + 20 + qLen * 1.1;
+  const typed = demo
+    ? Math.floor(interpolate(local, [demoAt + 20, typeEnd], [0, qLen], clamp))
+    : 0;
+  const panel = spring({
+    frame: local - demoAt,
+    fps,
+    config: { damping: 20 },
+  });
+  const answerOpacity = interpolate(local, [typeEnd, typeEnd + 25], [0, 1], clamp);
+  const cursorOn = Math.floor(local / 15) % 2 === 0;
+
+  return (
+    <AbsoluteFill style={{ padding: "90px 120px 200px 120px" }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 36,
+          opacity: head,
+          transform: `translateY(${(1 - head) * -30}px)`,
+        }}
+      >
+        <div
+          style={{
+            width: 120,
+            height: 120,
+            borderRadius: 30,
+            background: accent,
+            color: BG,
+            fontSize: 78,
+            fontWeight: 800,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          {scene.number}
+        </div>
+        <div>
+          <div style={{ fontSize: 84, fontWeight: 800, color: TEXT }}>
+            {scene.name}
+          </div>
+          <div style={{ fontSize: 42, color: accent, marginTop: 6 }}>
+            {scene.tagline}
+          </div>
+        </div>
+      </div>
+
+      <div style={{ display: "flex", gap: 60, marginTop: 60 }}>
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 22 }}>
+          {steps.map((st, i) => {
+            const t = spring({
+              frame: local - 40 - i * 60,
+              fps,
+              config: { damping: 18 },
+            });
+            return (
+              <div
+                key={st}
+                style={{
+                  opacity: t,
+                  transform: `translateX(${(1 - t) * -60}px)`,
+                  background: CARD,
+                  border: `1px solid ${BORDER}`,
+                  borderRadius: 22,
+                  padding: "24px 30px",
+                  display: "flex",
+                  gap: 24,
+                  alignItems: "center",
+                  fontSize: 36,
+                  color: TEXT,
+                }}
+              >
+                <div
+                  style={{
+                    minWidth: 56,
+                    height: 56,
+                    borderRadius: 28,
+                    background: accent,
+                    color: BG,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontWeight: 800,
+                    fontSize: 30,
+                  }}
+                >
+                  {i + 1}
+                </div>
+                <div>{st}</div>
+              </div>
+            );
+          })}
+        </div>
+
+        {demo && (
+          <div
+            style={{
+              width: 780,
+              opacity: panel,
+              transform: `scale(${0.95 + 0.05 * panel})`,
+              background: "rgba(10,14,24,0.9)",
+              border: `1px solid ${accent}55`,
+              borderRadius: 28,
+              padding: 40,
+              boxShadow: `0 0 60px ${accent}33`,
+              display: "flex",
+              flexDirection: "column",
+              gap: 26,
+            }}
+          >
+            <div style={{ fontSize: 26, color: MUTED, letterSpacing: 2 }}>
+              LIVE DEMO
+            </div>
+            <div
+              style={{
+                fontSize: 38,
+                color: TEXT,
+                background: CARD,
+                borderRadius: 18,
+                padding: "22px 26px",
+                minHeight: 90,
+              }}
+            >
+              {demo.question.slice(0, typed)}
+              <span style={{ color: accent, opacity: cursorOn ? 1 : 0 }}>|</span>
+            </div>
+            <div
+              style={{
+                fontSize: 34,
+                color: accent,
+                opacity: answerOpacity,
+                lineHeight: 1.5,
+              }}
+            >
+              {demo.answer}
+            </div>
+            <div style={{ fontSize: 26, color: MUTED, opacity: answerOpacity }}>
+              {demo.source}
+            </div>
+          </div>
+        )}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const SceneLayer: React.FC<{ scene: Scene; length: number }> = ({
+  scene,
+  length,
+}) => {
+  const local = useCurrentFrame();
+  let content: React.ReactNode;
+  if (scene.kind === "tool") {
+    content = <ToolScene scene={scene} local={local} length={length} />;
+  } else if (scene.kind === "note") {
+    content = <NoteScene scene={scene} local={local} />;
+  } else {
+    content = <TitleScene scene={scene} local={local} />;
+  }
+  return <AbsoluteFill style={{ opacity: fade(local, length) }}>{content}</AbsoluteFill>;
+};
+
+const Subtitles: React.FC<{ captions: Props["captions"] }> = ({ captions }) => {
+  const frame = useCurrentFrame();
+  const active = captions.find((c) => frame >= c.from && frame < c.to);
+  if (!active) return null;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 0,
+        right: 0,
+        bottom: 56,
+        display: "flex",
+        justifyContent: "center",
+      }}
+    >
+      <div
+        style={{
+          background: "rgba(0,0,0,0.72)",
+          color: "#ffffff",
+          fontFamily: FONT,
+          fontSize: 46,
+          fontWeight: 600,
+          padding: "14px 36px",
+          borderRadius: 16,
+          maxWidth: 1600,
+          textAlign: "center",
+          lineHeight: 1.35,
+        }}
+      >
+        {active.text}
+      </div>
+    </div>
+  );
+};
+
+const Progress: React.FC<{ total: number }> = ({ total }) => {
+  const frame = useCurrentFrame();
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 0,
+        top: 0,
+        height: 8,
+        width: `${Math.min(100, (frame / total) * 100)}%`,
+        background: "linear-gradient(90deg, #35e0ff, #a78bfa)",
+      }}
+    />
+  );
+};
+
+export const LongVideo: React.FC<Props> = ({
+  durations,
+  voice,
+  captions,
+  music,
+}) => {
+  const total = durations.reduce((a, b) => a + b, 0);
+  let start = 0;
+  const scenes = SCENES.map((scene, i) => {
+    const from = start;
+    start += durations[i];
+    return { scene, from, length: durations[i] };
+  });
+  return (
+    <AbsoluteFill style={{ fontFamily: FONT }}>
+      <Background />
+      {scenes.map(({ scene, from, length }) => (
+        <Sequence key={scene.id} from={from} durationInFrames={length}>
+          <SceneLayer scene={scene} length={length} />
+        </Sequence>
+      ))}
+      <Progress total={total} />
+      <Subtitles captions={captions} />
+      {voice.map((v) => (
+        <Sequence key={v.src} from={v.from}>
+          <Audio src={staticFile(v.src)} />
+        </Sequence>
+      ))}
+      {music && <Audio src={staticFile(music)} volume={0.12} />}
+    </AbsoluteFill>
+  );
+};
+
+export const LongThumbnail: React.FC = () => (
+  <AbsoluteFill style={{ background: BG, fontFamily: FONT, padding: 100, justifyContent: "center" }}>
+    <Background />
+    <div style={{ fontSize: 150, fontWeight: 900, color: TEXT, lineHeight: 1.05 }}>
+      5 FREE
+      <br />
+      <span style={{ color: "#35e0ff" }}>AI TOOLS</span>
+    </div>
+    <div style={{ fontSize: 56, color: "#ffb547", marginTop: 30 }}>
+      रोज़ घंटे बचाएँ
+    </div>
+  </AbsoluteFill>
+);
+
+export const LongRoot: React.FC = () => (
+  <>
+    <Composition
+      id="LongVideo"
+      component={LongVideo}
+      fps={FPS}
+      width={1920}
+      height={1080}
+      durationInFrames={TOTAL_FRAMES}
+      defaultProps={DEFAULT_PROPS}
+      calculateMetadata={({ props }) => ({
+        durationInFrames: props.durations.reduce((a, b) => a + b, 0),
+      })}
+    />
+    <Composition
+      id="LongThumbnail"
+      component={LongThumbnail}
+      fps={FPS}
+      width={1280}
+      height={720}
+      durationInFrames={1}
+    />
+  </>
+);

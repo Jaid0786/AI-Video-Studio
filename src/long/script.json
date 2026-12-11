@@ -1,0 +1,164 @@
+{
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "voice": "hi-IN-MadhurNeural",
+  "rate": -4,
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "title",
+      "seconds": 22,
+      "title": "5 Free AI Tools",
+      "subtitle": "जो रोज़ आपके घंटे बचा सकते हैं",
+      "captions": [
+        "अगर आपका रोज़ का काफ़ी समय research, reading, design",
+        "और बार-बार एक जैसे काम में निकल जाता है,",
+        "तो इस video में पाँच ऐसे AI tools हैं जो आप बिना पैसे दिए शुरू कर सकते हैं।",
+        "हर tool के साथ हम देखेंगे कि वह किस काम में मदद करता है",
+        "और उसे step by step कैसे इस्तेमाल करें।"
+      ]
+    },
+    {
+      "id": "note",
+      "kind": "note",
+      "seconds": 16,
+      "title": "एक ज़रूरी बात",
+      "points": ["Free plan की limits समय-समय पर बदलती हैं", "सही जानकारी के लिए हर tool का official pricing page देखें", "इस video में कोई fixed quota नहीं बताया गया है"],
+      "captions": [
+        "शुरू करने से पहले एक ज़रूरी बात।",
+        "AI tools के free plan की limits और features समय-समय पर बदलते रहते हैं।",
+        "इसलिए किसी भी tool को इस्तेमाल करने से पहले उसका official pricing page ज़रूर देख लीजिए।"
+      ]
+    },
+    {
+      "id": "notebooklm",
+      "kind": "tool",
+      "seconds": 58,
+      "number": 1,
+      "name": "NotebookLM",
+      "accent": "#35e0ff",
+      "tagline": "अपने documents से सीधे सवाल पूछिए",
+      "steps": ["notebooklm.google.com पर जाइए और नई notebook बनाइए", "PDF, Google Docs या text notes source के रूप में जोड़िए", "Summary या सवाल पूछिए", "जवाब में दिए गए sources पर क्लिक करके मूल हिस्सा देखिए"],
+      "demo": {"question": "इस chapter के 5 मुख्य बिंदु बताओ", "answer": "1. परिभाषा  2. मुख्य कारण  3. उदाहरण  4. सीमाएँ  5. निष्कर्ष", "source": "Source: chapter-notes.pdf, पेज 4"},
+      "captions": [
+        "नंबर एक, NotebookLM।",
+        "यह Google का एक research और notes tool है,",
+        "जो आपके अपने uploaded documents पर आधारित जवाब देता है।",
+        "सबसे पहले notebook बनाइए और अपनी PDF या notes source के रूप में जोड़िए।",
+        "फिर सवाल पूछिए, जैसे इस chapter के मुख्य बिंदु बताओ।",
+        "जवाब के साथ दिए गए sources पर क्लिक करके आप मूल पंक्ति खुद देख सकते हैं।",
+        "इससे लंबी PDF को दोबारा पूरा पढ़ने का समय बच जाता है।",
+        "लेकिन याद रखिए, source की संख्या और file size की सीमा है, इसलिए official page पर check कीजिए।"
+      ]
+    },
+    {
+      "id": "canva",
+      "kind": "tool",
+      "seconds": 58,
+      "number": 2,
+      "name": "Canva",
+      "accent": "#ffb547",
+      "tagline": "एक idea से design तक, बिना design skill के",
+      "steps": ["canva.com पर अकाउंट बनाइए", "Search में अपना काम लिखिए, जैसे YouTube thumbnail", "Template चुनिए और text बदलिए", "Magic Write या AI tools से text या image जोड़िए"],
+      "demo": {"question": "Thumbnail: AI tools for students", "answer": "Template चुना, title बदला, रंग अपने brand के अनुसार किए", "source": "Export: PNG, 1280 x 720"},
+      "captions": [
+        "नंबर दो, Canva।",
+        "यह एक आसान design tool है जिसमें templates पहले से तैयार होते हैं।",
+        "Search बॉक्स में लिखिए, जैसे YouTube thumbnail, और एक template चुनिए।",
+        "अब text बदलिए, रंग अपने brand के हिसाब से रखिए, और तस्वीरें जोड़िए।",
+        "Magic Write जैसे AI features से caption या text का पहला draft भी बनाया जा सकता है।",
+        "आखिर में PNG या video के रूप में export कर लीजिए।",
+        "Design की शुरुआत आसान हो जाती है, लेकिन AI features की उपलब्धता plan के हिसाब से बदल सकती है।"
+      ]
+    },
+    {
+      "id": "gemini",
+      "kind": "tool",
+      "seconds": 58,
+      "number": 3,
+      "name": "Google Gemini",
+      "accent": "#a78bfa",
+      "tagline": "सवाल, draft और ideas एक ही जगह",
+      "steps": ["gemini.google.com पर Google अकाउंट से login कीजिए", "काम का context साफ़ लिखिए", "जवाब को छोटा या बड़ा करने के लिए follow-up लिखिए", "Email, notes या plan का draft बनवाइए"],
+      "demo": {"question": "मेरी meeting के लिए 3 लाइन का agenda बनाओ", "answer": "1. लक्ष्य  2. मुख्य मुद्दे  3. अगले कदम", "source": "Follow-up: इसे formal tone में लिखो"},
+      "captions": [
+        "नंबर तीन, Google Gemini।",
+        "यह एक AI assistant है जो लिखने, समझाने और plan बनाने में मदद करता है।",
+        "सबसे अच्छा नतीजा तब मिलता है जब आप context साफ़ लिखते हैं।",
+        "उदाहरण के लिए, मेरी meeting के लिए तीन लाइन का agenda बनाओ।",
+        "जवाब पसंद न आए तो follow-up लिखिए, जैसे इसे formal tone में लिखो।",
+        "Email, notes या study plan का पहला draft मिनटों में तैयार हो सकता है।",
+        "लेकिन हर जवाब को भेजने से पहले खुद जाँच लीजिए, क्योंकि AI गलती भी कर सकता है।"
+      ]
+    },
+    {
+      "id": "perplexity",
+      "kind": "tool",
+      "seconds": 60,
+      "number": 4,
+      "name": "Perplexity",
+      "accent": "#35e0ff",
+      "tagline": "सवाल पूछिए, sources के साथ जवाब पाइए",
+      "steps": ["perplexity.ai पर जाइए या app खोलिए", "सवाल सीधे हिंदी या English में लिखिए", "जवाब के नीचे दिए sources खोलकर जाँचिए", "Follow-up सवाल से विषय गहराई तक समझिए"],
+      "demo": {"question": "भारत में सौर ऊर्जा की मुख्य योजनाएँ क्या हैं?", "answer": "जवाब के साथ 4 sources दिखते हैं, हर दावे को उनसे मिलाया जा सकता है", "source": "Sources: 4 links"},
+      "captions": [
+        "नंबर चार, Perplexity।",
+        "यह एक AI answer engine है, जो सवाल का जवाब web sources के साथ देता है।",
+        "सवाल सीधे लिखिए, जैसे भारत में सौर ऊर्जा की मुख्य योजनाएँ क्या हैं।",
+        "जवाब के नीचे दिए sources खोलकर देखिए कि बात कहाँ से आई।",
+        "हर जानकारी को एक बार sources से मिलाना एक अच्छी आदत है।",
+        "फिर follow-up सवाल पूछकर विषय को और गहराई से समझ सकते हैं।",
+        "इससे research में कई tabs खोलने का समय बच जाता है।",
+        "लेकिन sources खुद पढ़कर ही final फैसला लीजिए।"
+      ]
+    },
+    {
+      "id": "firefly",
+      "kind": "tool",
+      "seconds": 60,
+      "number": 5,
+      "name": "Adobe Firefly",
+      "accent": "#ff6b8a",
+      "tagline": "Text से image और design के लिए AI",
+      "steps": ["firefly.adobe.com पर Adobe अकाउंट से login कीजिए", "Prompt में चाहा दृश्य लिखिए", "Style, aspect ratio और रंग चुनिए", "Generate करके सबसे अच्छा result चुनिए और download कीजिए"],
+      "demo": {"question": "A calm study desk, warm sunlight, minimal style", "answer": "4 variations generated, aspect ratio 16:9 चुना गया", "source": "Export: PNG या JPG"},
+      "captions": [
+        "नंबर पाँच, Adobe Firefly।",
+        "यह Adobe का generative AI tool है, जिससे text prompt से images और designs बनाए जा सकते हैं।",
+        "Prompt में साफ़ लिखिए कि आपको कैसा दृश्य चाहिए, जैसे calm study desk, warm sunlight।",
+        "फिर style और aspect ratio चुनिए, जैसे 16 by 9 video के लिए।",
+        "Generate करने पर कई variations मिलती हैं, उनमें से सबसे अच्छी चुनिए।",
+        "Thumbnail, background या social post के लिए यह बहुत काम का है।",
+        "कॉपीराइट और commercial use के नियम Adobe की terms में देखिए, क्योंकि ये बदल सकते हैं।"
+      ]
+    },
+    {
+      "id": "recap",
+      "kind": "note",
+      "seconds": 24,
+      "title": "एक नज़र में",
+      "points": ["NotebookLM: अपने documents पर research", "Canva: आसान design", "Gemini: draft और planning", "Perplexity: sources वाले जवाब", "Adobe Firefly: AI images और design"],
+      "captions": [
+        "तो अब एक नज़र में, पाँचों tools।",
+        "NotebookLM अपने documents पर सवाल पूछने के लिए,",
+        "Canva आसान design के लिए, Gemini draft और planning के लिए,",
+        "Perplexity sources वाले जवाब के लिए, और Adobe Firefly AI images के लिए।",
+        "रोज़ का एक काम चुनिए, और आज ही एक tool आज़माइए।"
+      ]
+    },
+    {
+      "id": "outro",
+      "kind": "title",
+      "seconds": 20,
+      "title": "अगला कदम",
+      "subtitle": "आज एक tool चुनिए और शुरू कीजिए",
+      "captions": [
+        "अगर यह video काम की लगी हो तो like कीजिए,",
+        "और नए AI tools के लिए channel को subscribe कीजिए।",
+        "Comment में बताइए कि आप इनमें से कौन सा tool सबसे पहले आज़माएँगे।",
+        "मिलते हैं अगली video में।"
+      ]
+    }
+  ]
+}
