@@ -2,8 +2,8 @@
 
 Free, no API key. Voice: Microsoft Edge neural TTS through the `edge-tts` package.
 
-    python scripts/reel_assets.py              # full build (needs internet)
-    python scripts/reel_assets.py --no-voice   # music + estimated subtitles only
+    python scripts/long_assets.py              # full build (needs internet)
+    python scripts/long_assets.py --no-voice   # music + estimated subtitles only
 """
 
 import argparse
@@ -23,7 +23,7 @@ FPS = SCRIPT["fps"]
 
 LEAD = 0.2  # silence before the voice starts in each scene
 TAIL = 0.15  # minimum silence after it
-MAX_RATE = 25  # fastest speaking rate (+25%) before we give up
+MAX_RATE = 8  # fastest speaking rate (+8%) before we give up
 SAMPLE_RATE = 44100
 
 
@@ -33,7 +33,7 @@ async def speak(text: str, rate: int, path: Path):
 
     words = []
     tts = edge_tts.Communicate(
-        text, SCRIPT["voice"], rate=f"{rate:+d}%", boundary="WordBoundary"
+        text, SCRIPT["voice"], rate=f"{rate:+d}%", pitch="-2Hz", boundary="WordBoundary"
     )
     with path.open("wb") as audio:
         async for chunk in tts.stream():
@@ -48,7 +48,7 @@ async def speak(text: str, rate: int, path: Path):
 
 
 async def fit_voice():
-    """Speaks all scenes calmly, speeding up only if the total exceeds 30s."""
+    """Speaks all scenes calmly, speeding up only if the total exceeds the script duration."""
     rate = SCRIPT["rate"]
     total = sum(s["seconds"] for s in SCRIPT["scenes"])
     while True:
@@ -79,8 +79,8 @@ def caption_times(captions: list, words: list, seconds: float):
         else:
             starts.append(LEAD + (seconds - LEAD - 0.4) * seen / total)
         seen += count
-    starts[0] = 0.1
-    return list(zip(starts, starts[1:] + [seconds - 0.05]))
+    starts[0] = LEAD if words else 0.1
+    return list(zip(starts, starts[1:] + [min(seconds - 0.05, LEAD + words[-1][1] + 0.12) if words else seconds - 0.05]))
 
 
 def write_music(path: Path, lengths: list) -> None:
@@ -146,7 +146,7 @@ async def main(with_voice: bool) -> None:
     write_music(ASSETS / "music.wav", lengths)
 
     # Optional: official logos you downloaded yourself, e.g. public/long/logos/canva.png
-    logos = {p.stem: f"reel/logos/{p.name}" for p in (ASSETS / "logos").glob("*")
+    logos = {p.stem: f"long/logos/{p.name}" for p in (ASSETS / "logos").glob("*")
              if p.suffix.lower() in {".png", ".svg", ".webp", ".jpg"}}
 
     PROPS.write_text(json.dumps(
