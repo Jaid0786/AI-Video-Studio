@@ -243,6 +243,8 @@ const ToolScene: React.FC<{ scene: Scene; local: number; length: number }> = ({
   const accent = scene.accent ?? "#35e0ff";
   const head = spring({ frame: local, fps, config: { damping: 18 } });
   const steps = scene.steps ?? [];
+  const colors = ["#35e0ff", "#60a5fa", "#a78bfa", "#f472b6"];
+  const icons = ["◎", "↑", "?", "↗"];
   const demo = scene.demo;
   const qLen = demo ? demo.question.length : 0;
   const demoAt = Math.min(45, Math.round(length * 0.1));
@@ -297,7 +299,8 @@ const ToolScene: React.FC<{ scene: Scene; local: number; length: number }> = ({
       </div>
 
       <div style={{ display: "flex", flexDirection: (scene.number ?? 1) % 2 === 0 ? "row-reverse" : "row", gap: 42, marginTop: 36, height: 580 }}>
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 14, justifyContent: "center" }}>
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 14, justifyContent: "center", position: "relative", paddingLeft: 24 }}>
+          <div style={{position:"absolute",left:4,top:50,width:4,height: interpolate(local,[12,100],[0,470],clamp),background:"linear-gradient(#35e0ff,#a78bfa,#f472b6)",borderRadius:4}} />
           {steps.map((st, i) => {
             const t = spring({
               frame: local - 12 - i * 18,
@@ -310,8 +313,8 @@ const ToolScene: React.FC<{ scene: Scene; local: number; length: number }> = ({
                 style={{
                   opacity: t,
                   transform: `translateX(${(1 - t) * -60}px)`,
-                  background: `linear-gradient(110deg, ${accent}20, rgba(15,20,40,0.88))`,
-                  border: `1px solid ${accent}55`,
+                  background: `linear-gradient(110deg, ${colors[i % 4]}20, rgba(15,20,40,0.88))`,
+                  border: `1px solid ${colors[i % 4]}55`,
                   boxShadow: `0 8px 28px #0006`,
                   borderRadius: 22,
                   padding: "15px 22px",
@@ -327,8 +330,8 @@ const ToolScene: React.FC<{ scene: Scene; local: number; length: number }> = ({
                     minWidth: 56,
                     height: 56,
                     borderRadius: 28,
-                    background: accent,
-                    color: BG,
+                    background: `linear-gradient(135deg, ${colors[i % 4]}, #29304d)`,
+                    color: TEXT,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -336,7 +339,7 @@ const ToolScene: React.FC<{ scene: Scene; local: number; length: number }> = ({
                     fontSize: 30,
                   }}
                 >
-                  {i + 1}
+                  {icons[i % 4]}
                 </div>
                 <div>{st}</div>
               </div>
@@ -362,8 +365,9 @@ const ToolScene: React.FC<{ scene: Scene; local: number; length: number }> = ({
             }}
           >
             <div style={{ fontSize: 26, color: MUTED, letterSpacing: 2 }}>
-              ●  ●  ●     BROWSER SIMULATION · NOT LIVE
+              ●  ●  ●     {scene.name} · DEMO
             </div>
+            {scene.id === "notebooklm" && <div style={{display:"flex",gap:10,fontSize:21,flexWrap:"wrap"}}>{["Report.pdf","Class notes","Ideas.txt","+ Source जोड़ें"].map((name,i)=><div key={name} style={{padding:"8px 12px",borderRadius:9,border:`1px solid ${colors[i]}`,color:colors[i],opacity:interpolate(local,[30+i*9,45+i*9],[0,1],clamp)}}>{name}</div>)}</div>}
             <div
               style={{
                 fontSize: 32,
@@ -387,8 +391,9 @@ const ToolScene: React.FC<{ scene: Scene; local: number; length: number }> = ({
             >
               {demo.answer}
             </div>
-            <div style={{ fontSize: 26, color: MUTED, opacity: answerOpacity }}>
+            <div style={{ fontSize: 26, color: TEXT, opacity: answerOpacity, background:"#f472b61a", border:"1px solid #f472b6", borderRadius:14, padding:16 }}>
               {demo.source}
+              {scene.id === "notebooklm" && <span style={{display:"block",color:"#fde68a",marginTop:8}}>Source के साथ जवाब · ① ②</span>}
             </div>
           </div>
         )}
