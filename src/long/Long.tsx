@@ -147,11 +147,11 @@ const TitleScene: React.FC<{ scene: Scene; local: number }> = ({
       <div
         style={{ fontSize: 40, color: "#35e0ff", letterSpacing: 6, opacity: s }}
       >
-        KATARIA VERSE · AI TOOLS
+        KATARIA VERSE · YOUTUBE AUTOMATION
       </div>
       <div
         style={{
-          fontSize: 132,
+          fontSize: 96,
           fontWeight: 800,
           color: TEXT,
           lineHeight: 1.1,
@@ -181,17 +181,17 @@ const NoteScene: React.FC<{ scene: Scene; local: number }> = ({
     >
       <div
         style={{
-          fontSize: 80,
+          fontSize: 60,
           fontWeight: 700,
           color: TEXT,
-          marginBottom: 60,
+          marginBottom: 28,
           opacity: head,
           transform: `translateY(${(1 - head) * 30}px)`,
         }}
       >
         {scene.title}
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 28, width: 1300 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 12, width: 1500 }}>
         {(scene.points ?? []).map((p, i) => {
           const t = spring({
             frame: local - 20 - i * 14,
@@ -207,8 +207,8 @@ const NoteScene: React.FC<{ scene: Scene; local: number }> = ({
                 background: CARD,
                 border: `1px solid ${BORDER}`,
                 borderRadius: 24,
-                padding: "28px 40px",
-                fontSize: 46,
+                padding: "14px 28px",
+                fontSize: 23,
                 color: TEXT,
                 display: "flex",
                 alignItems: "center",
@@ -289,10 +289,10 @@ const ToolScene: React.FC<{ scene: Scene; local: number; length: number }> = ({
           {scene.number}
         </div>
         <div>
-          <div style={{ fontSize: 72, fontWeight: 800, color: TEXT }}>
+          <div style={{ fontSize: 56, fontWeight: 800, color: TEXT }}>
             {scene.name}
           </div>
-          <div style={{ fontSize: 42, color: accent, marginTop: 6 }}>
+          <div style={{ fontSize: 32, color: accent, marginTop: 6 }}>
             {scene.tagline}
           </div>
         </div>
@@ -321,7 +321,7 @@ const ToolScene: React.FC<{ scene: Scene; local: number; length: number }> = ({
                   display: "flex",
                   gap: 24,
                   alignItems: "center",
-                  fontSize: 32,
+                  fontSize: 27,
                   color: TEXT,
                 }}
               >
@@ -361,31 +361,22 @@ const ToolScene: React.FC<{ scene: Scene; local: number; length: number }> = ({
               boxShadow: `0 0 60px ${accent}33`,
               display: "flex",
               flexDirection: "column",
-              gap: scene.id === "blender" ? 12 : 26,
+              gap: 14,
+              overflow: "hidden",
             }}
           >
             <div style={{ fontSize: 26, color: MUTED, letterSpacing: 2 }}>
               ●  ●  ●     {scene.name} · DEMO
             </div>
-            {scene.id === "blender" && <div style={{height:285,position:"relative",overflow:"hidden",borderRadius:18,background:"radial-gradient(ellipse at 50% 40%,#233b60,#101827 75%)",perspective:700}}>
-              <div style={{position:"absolute",bottom:20,left:"15%",width:"70%",height:90,transform:"rotateX(65deg)",backgroundImage:"linear-gradient(#35e0ff33 1px,transparent 1px),linear-gradient(90deg,#35e0ff33 1px,transparent 1px)",backgroundSize:"28px 28px"}}/>
-              <div style={{position:"absolute",left:"50%",top:15,width:150,height:245,transformStyle:"preserve-3d",transform:`translateX(-50%) rotateY(${Math.sin(local/45)*28}deg)`}}>
-                <div style={{position:"absolute",left:40,top:0,width:70,height:70,borderRadius:"50%",background:"radial-gradient(circle at 30% 25%,#fff0c7,#d69a66 55%,#70452f)",boxShadow:"0 8px 15px #0007"}}><div style={{position:"absolute",top:29,left:18,width:8,height:10,borderRadius:8,background:"#152033",boxShadow:"25px 0 #152033"}}/></div>
-                <div style={{position:"absolute",left:31,top:72,width:88,height:92,borderRadius:24,background:"linear-gradient(110deg,#7eeaff,#1684bd 55%,#123b68)"}}/>
-                {[0,1].map(i=><div key={i} style={{position:"absolute",left:i?112:12,top:77,width:25,height:85,borderRadius:18,transformOrigin:"50% 12px",transform:`rotate(${i? -65-55*Math.sin(local/12):12}deg)`,background:"linear-gradient(90deg,#7eeaff,#17649c)"}}><div style={{position:"absolute",bottom:-9,width:25,height:25,borderRadius:"50%",background:"radial-gradient(circle at 30% 25%,#ffe6bd,#bd8053)"}}/></div>)}
-                {[0,1].map(i=><div key={i} style={{position:"absolute",left:36+i*44,top:158,width:34,height:75,borderRadius:13,background:"linear-gradient(90deg,#566b92,#18253f)"}}/>)}
-              </div>
-              <div style={{position:"absolute",left:14,top:12,color:"#a5f3fc",fontSize:19}}>POSE MODE · illustrative demo</div>
-              <div style={{position:"absolute",bottom:8,left:16,right:16,height:8,background:"#34445b",borderRadius:8}}><div style={{width:`${(local%48)/48*100}%`,height:8,background:"#35e0ff",borderRadius:8}}/></div>
-            </div>}
             <div
               style={{
                 fontSize: 32,
                 color: TEXT,
                 background: CARD,
                 borderRadius: 18,
-                padding: scene.id === "blender" ? "8px 16px" : "22px 26px",
-                minHeight: scene.id === "blender" ? 35 : 90,
+                padding: "12px 16px",
+                whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontFamily: "monospace",
+                minHeight: 50,
               }}
             >
               {demo.question.slice(0, typed)}
@@ -393,17 +384,17 @@ const ToolScene: React.FC<{ scene: Scene; local: number; length: number }> = ({
             </div>
             <div
               style={{
-                fontSize: 30,
+                fontSize: 23,
+                whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontFamily: "monospace",
                 color: accent,
                 opacity: answerOpacity,
                 lineHeight: 1.35,
               }}
             >
-              {demo.answer}
+              {demo.answer.slice(0, Math.max(1, Math.floor((local - typeEnd) * 2)))}
             </div>
-            <div style={{ fontSize: 26, color: TEXT, opacity: answerOpacity, background:"#f472b61a", border:"1px solid #f472b6", borderRadius:14, padding:16 }}>
+            <div style={{ fontSize: 20, overflowWrap: "anywhere", color: TEXT, opacity: answerOpacity, background:"#f472b61a", border:"1px solid #f472b6", borderRadius:14, padding:16 }}>
               {demo.source}
-              {scene.id === "notebooklm" && <span style={{display:"block",color:"#fde68a",marginTop:8}}>Source के साथ जवाब · ① ②</span>}
             </div>
           </div>
         )}
@@ -448,7 +439,8 @@ const Subtitles: React.FC<{ captions: Props["captions"] }> = ({ captions }) => {
           background: "rgba(0,0,0,0.72)",
           color: "#ffffff",
           fontFamily: FONT,
-          fontSize: 46,
+          fontSize: active.text.length > 110 ? 32 : 40,
+          overflowWrap: "anywhere",
           fontWeight: 600,
           padding: "14px 36px",
           borderRadius: 16,
@@ -514,16 +506,15 @@ export const LongVideo: React.FC<Props> = ({
 };
 
 export const LongThumbnail: React.FC = () => (
-  <AbsoluteFill style={{ background: BG, fontFamily: FONT, padding: 100, justifyContent: "center" }}>
+  <AbsoluteFill style={{background: BG, fontFamily: FONT, overflow:"hidden"}}>
     <Background />
-    <div style={{ fontSize: 150, fontWeight: 900, color: TEXT, lineHeight: 1.05 }}>
-      5 FREE
-      <br />
-      <span style={{ color: "#35e0ff" }}>AI TOOLS</span>
-    </div>
-    <div style={{ fontSize: 56, color: "#ffb547", marginTop: 30 }}>
-      रोज़ घंटे बचाएँ
-    </div>
+    <div style={{position:"absolute",left:55,top:48,color:"#a5f3fc",fontSize:25,fontWeight:800,letterSpacing:4}}>KV · KATARIA VERSE</div>
+    <div style={{position:"absolute",left:55,top:135,width:780,fontSize:100,fontWeight:900,lineHeight:1.05,color:TEXT}}>YOUTUBE<br/><span style={{color:"#35e0ff",fontSize:91}}>AUTOMATION</span></div>
+    <div style={{position:"absolute",left:60,top:385,background:"#35e0ff",color:BG,padding:"12px 30px",borderRadius:16,fontSize:48,fontWeight:900}}>FREE SETUP</div>
+    <div style={{position:"absolute",left:60,top:500,color:TEXT,fontSize:42,fontWeight:700}}>STEP BY STEP हिंदी</div>
+    <div style={{position:"absolute",right:55,top:150,width:300,height:195,borderRadius:45,background:"#ff0033",display:"flex",alignItems:"center",justifyContent:"center",boxShadow:"0 0 65px #ff003377"}}><div style={{width:0,height:0,borderTop:"55px solid transparent",borderBottom:"55px solid transparent",borderLeft:"85px solid white"}}/></div>
+    <div style={{position:"absolute",right:65,top:385,width:280,display:"flex",flexDirection:"column",gap:12,alignItems:"center",fontSize:28,fontWeight:800,color:TEXT}}><div style={{border:"2px solid #35e0ff",padding:14,borderRadius:16}}>Google Drive</div><div style={{color:"#a78bfa"}}>↓</div><div style={{border:"2px solid #a78bfa",padding:14,borderRadius:16}}>GitHub Actions</div></div>
+    <div style={{position:"absolute",bottom:32,left:60,color:MUTED,fontSize:22}}>Explore AI. Unlock the Future.</div>
   </AbsoluteFill>
 );
 
