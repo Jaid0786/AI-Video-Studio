@@ -12,15 +12,10 @@
       "title": "YouTube Automation Kaise Banaye?",
       "subtitle": "Step-by-step Hindi Tutorial",
       "captions": [
-        "सोचिए, आप अपने Google Drive में एक video डालें।",
-        "और वह video अपने आप आपके YouTube channel पर upload हो जाए।",
-        "Title, description और tags भी automatically लग जाएँ।",
-        "इसके लिए आपको अपना laptop पूरे दिन चालू रखने की जरूरत नहीं पड़े।",
-        "आज हम ऐसा ही एक YouTube automation system बनाना सीखेंगे।",
-        "वह भी बिल्कुल शुरुआत से, step by step।",
-        "यहाँ हम तैयार original videos का upload automate करेंगे,",
-        "न कि किसी दूसरे creator का content copy करेंगे।",
-        "पहले private upload करेंगे ताकि गलती होने पर भी दर्शकों तक गलत video न पहुँचे।"
+        "सोचिए, Google Drive में अपनी video डालते ही वह YouTube पर upload हो जाए।",
+        "Title, description और tags भी अपने आप लगें।",
+        "आज हम ऐसा system बनाएँगे जो cloud में चलेगा।",
+        "केवल original या licensed videos इस्तेमाल करेंगे और पहले private upload से जाँच करेंगे।"
       ]
     },
     {
@@ -35,18 +30,10 @@
         "SEO, scheduling और testing"
       ],
       "captions": [
-        "इस video में हम केवल automation के बारे में बात नहीं करेंगे।",
-        "बल्कि एक practical automation system की पूरी configuration समझेंगे।",
-        "सबसे पहले Google Drive तैयार करेंगे।",
-        "फिर Google Cloud में जरूरी APIs enable करेंगे।",
-        "इसके बाद अपने YouTube channel को सुरक्षित तरीके से connect करेंगे।",
-        "GitHub Actions की मदद से automatic workflow चलाएँगे।",
-        "Video का title, description और tags automatically तैयार करेंगे।",
-        "Duplicate uploads रोकने का तरीका भी समझेंगे।",
-        "और आखिर में private video upload करके पूरे system को test करेंगे।",
-        "स्क्रीन पर दिखने वाले code छोटे उदाहरण हैं, पूरा tested uploader नहीं।",
-        "इन्हें समझकर एक script में जोड़ना होगा।",
-        "पहले एक छोटी video पर प्रयोग करें, फिर बड़ी files और scheduling की तरफ बढ़ें।"
+        "पहले Drive और Google Cloud तैयार करेंगे, फिर OAuth से channel connect करेंगे।",
+        "GitHub Actions में Python workflow चलाकर metadata और duplicate prevention समझेंगे।",
+        "स्क्रीन के code छोटे उदाहरण हैं, पूरा tested uploader नहीं।",
+        "इन्हें जोड़कर छोटी video पर परीक्षण करें, फिर scheduling और बड़ी files की तरफ बढ़ें।"
       ]
     },
     {
@@ -69,18 +56,11 @@
         "source": "Cloud architecture"
       },
       "captions": [
-        "सबसे पहले समझते हैं कि YouTube automation क्या होता है।",
-        "Automation का मतलब है बार बार किए जाने वाले काम को software से करवाना।",
-        "मान लीजिए आपके पास दस original videos तैयार हैं।",
-        "आप उन्हें Google Drive के एक folder में रखते हैं।",
-        "एक scheduled workflow उस folder को check करता है।",
-        "वह ऐसी video चुनता है जो पहले upload नहीं हुई है।",
-        "फिर उसे download करके जरूरी metadata तैयार करता है।",
-        "YouTube API की मदद से video आपके channel पर upload होती है।",
-        "Successful upload के बाद उसका record save किया जाता है।",
-        "इस तरह रोज का manual uploading वाला काम कम हो जाता है।",
-        "Cloud runner आपका phone बंद होने पर भी काम कर सकता है,",
-        "बशर्ते service और credentials उपलब्ध हों।"
+        "Automation का मतलब बार बार किए जाने वाले काम software से करवाना है।",
+        "Drive में original videos रखें।",
+        "Scheduled workflow पहले से upload नहीं हुई file चुनकर download करता है।",
+        "Metadata तैयार करके YouTube API से upload करता है और उसका record बचाता है।",
+        "Cloud runner phone बंद होने पर भी चल सकता है, यदि credentials और service उपलब्ध हों।"
       ]
     },
     {
@@ -95,16 +75,11 @@
         "Free usage limits जांचें"
       ],
       "captions": [
-        "इस system को बनाने के लिए कुछ basic चीजें चाहिए।",
-        "सबसे पहले एक Google account और आपका YouTube channel।",
-        "दूसरा, Google Drive में आपकी original videos।",
-        "तीसरा, एक GitHub account।",
-        "और चौथा, Google Cloud में एक project।",
-        "इस setup का काफी हिस्सा mobile browser से भी किया जा सकता है।",
-        "हालाँकि computer पर code edit करना ज्यादा आसान रहेगा।",
-        "Free usage limits और API quotas समय के साथ बदल सकते हैं।",
-        "Private repository में runner minutes सीमित हो सकते हैं।",
-        "Billing settings और storage पहले देख लें।"
+        "आपको Google account, YouTube channel, Drive में original videos और GitHub account चाहिए।",
+        "Google Cloud project भी बनाएँगे।",
+        "Mobile browser से setup संभव है, लेकिन computer पर code editing आसान है।",
+        "Free runner minutes, storage और API quotas सीमित हैं।",
+        "Billing settings पहले जाँचें।"
       ]
     },
     {
@@ -127,16 +102,11 @@
         "source": "studio.youtube.com"
       },
       "captions": [
-        "अब सबसे पहले अपना YouTube channel तैयार करते हैं।",
-        "YouTube खोलिए और अपने Google account से login कीजिए।",
-        "अगर आपका channel पहले से बना हुआ है तो नया बनाने की जरूरत नहीं है।",
-        "YouTube Studio खोलकर सही channel select कीजिए।",
-        "Settings में जाकर channel की जानकारी check कीजिए।",
-        "Feature eligibility में उपलब्ध features देखिए।",
-        "जरूरत होने पर अपना phone number verify कीजिए।",
-        "Custom thumbnail और लंबी videos के लिए जरूरी eligibility भी check करें।",
-        "आगे OAuth connect करते समय हमें इसी channel को authorize करना है।",
-        "अगर एक account में कई channels हैं, तो उनका नाम और handle मिलाकर देखें।"
+        "YouTube में login करके Studio खोलें और सही channel चुनें।",
+        "Existing channel है तो नया बनाने की जरूरत नहीं।",
+        "Settings में Feature eligibility देखें और जरूरत पर phone verify करें।",
+        "Custom thumbnails और लंबी videos की eligibility जाँचें।",
+        "OAuth authorize करते समय channel का नाम और handle मिलाएँ।"
       ]
     },
     {
@@ -159,18 +129,12 @@
         "source": "drive.google.com"
       },
       "captions": [
-        "अब Google Drive खोलिए।",
-        "New button पर click करके एक नया folder बनाइए।",
-        "इसका नाम YouTube Automation रख सकते हैं।",
-        "इसके अंदर अपनी original MP4 videos upload कीजिए।",
-        "हर video का filename अलग और समझने योग्य रखिए।",
-        "इससे आगे metadata बनाना आसान होगा।",
-        "अब folder खोलकर browser के address bar को देखिए।",
-        "Folders के बाद दिखाई देने वाला identifier आपकी folder ID है।",
-        "इस ID को सुरक्षित जगह पर note कर लीजिए।",
-        "OAuth access इस्तेमाल करने पर folder को public करने की जरूरत नहीं है।",
-        "ध्यान दें कि folder ID और उसके अंदर की video ID अलग होती हैं।",
-        "पहले केवल एक छोटी test video रखें।"
+        "Drive में YouTube Automation नाम का folder बनाकर original MP4 files रखें।",
+        "हर filename अलग और स्पष्ट रखें ताकि metadata बनाना आसान हो।",
+        "Folder खोलें और address bar में folders के बाद का identifier copy करें।",
+        "यह folder ID है, video ID नहीं।",
+        "OAuth के साथ folder public करना जरूरी नहीं।",
+        "पहले छोटी test video रखें।"
       ]
     },
     {
@@ -193,17 +157,12 @@
         "source": "console.cloud.google.com"
       },
       "captions": [
-        "अब हमें Google Cloud Console खोलना है।",
-        "यहीं से हम Google की APIs और authentication manage करेंगे।",
-        "अपने Google account से login कीजिए।",
-        "ऊपर दिखाई देने वाले project selector पर click कीजिए।",
-        "इसके बाद New Project का option चुनिए।",
-        "Project का नाम YouTube Automation रख दीजिए।",
-        "Create button दबाकर project बनने का इंतजार कीजिए।",
-        "Project बनने के बाद उसे select करना बहुत जरूरी है।",
-        "ध्यान रखिए कि आगे की सारी configuration इसी project के अंदर होनी चाहिए।",
-        "इस tutorial के लिए किसी paid virtual machine की जरूरत नहीं है।",
-        "Project का नाम बदलने से उसकी unique project ID नहीं बदलती।"
+        "Google Cloud Console में login करके project selector खोलें।",
+        "New Project चुनकर YouTube Automation नाम दें और Create दबाएँ।",
+        "बनने के बाद नया project select करें।",
+        "सभी APIs और credentials इसी project में configure होंगे।",
+        "नाम और unique project ID अलग हैं।",
+        "इसके लिए paid virtual machine जरूरी नहीं है।"
       ]
     },
     {
@@ -226,17 +185,12 @@
         "source": "YouTube Data API"
       },
       "captions": [
-        "Google Cloud में APIs and Services वाला section खोलिए।",
-        "अब Library के option पर click कीजिए।",
-        "Search box में YouTube Data API version three लिखिए।",
-        "Search result में सही API select कीजिए।",
-        "इसके बाद Enable button दबाइए।",
-        "यही API हमारे Python program को YouTube से communicate करने देगी।",
-        "इसकी मदद से authorized account पर videos upload की जा सकती हैं।",
-        "लेकिन API enable करना अकेले पर्याप्त नहीं है।",
-        "Video upload करने के लिए हमें OAuth permission भी चाहिए।",
-        "Quotas section में उपलब्ध usage limits को जरूर देख लीजिए।",
-        "API key अकेले किसी channel पर video upload करने की अनुमति नहीं देती।"
+        "APIs and Services में Library खोलें।",
+        "YouTube Data API version three खोजकर Enable दबाएँ।",
+        "यह Python को authorized channel पर video upload करने देती है।",
+        "सिर्फ API enable करने या API key लेने से upload permission नहीं मिलती।",
+        "OAuth authorization जरूरी है।",
+        "Quotas dashboard में उपलब्ध limits जाँचें।"
       ]
     },
     {
@@ -259,16 +213,11 @@
         "source": "Drive API v3"
       },
       "captions": [
-        "अब हमें Google Drive API भी enable करनी है।",
-        "API Library में वापस जाइए।",
-        "Search में Google Drive API लिखिए।",
-        "सही result खोलकर Enable button दबाइए।",
-        "इस API से हमारा program folder के अंदर मौजूद videos खोज पाएगा।",
-        "और authorized access की मदद से उन्हें download कर पाएगा।",
-        "अगर केवल videos पढ़नी और download करनी हैं तो read-only permission पर्याप्त हो सकती है।",
-        "इससे अनावश्यक permissions देने की जरूरत नहीं पड़ती।",
-        "Read-only scope से Drive की files delete या move नहीं कर सकते।",
-        "हमारे design में upload history अलग रखी जाएगी।"
+        "API Library में Google Drive API खोजकर Enable करें।",
+        "इससे Python folder की files खोज और download कर सकेगा।",
+        "केवल पढ़ने के लिए read-only scope पर्याप्त है।",
+        "इस permission से files move या delete नहीं होंगी।",
+        "Upload history अलग JSON file में रखेंगे।"
       ]
     },
     {
@@ -291,17 +240,12 @@
         "source": "Google OAuth 2.0"
       },
       "captions": [
-        "अब आता है इस setup का सबसे महत्वपूर्ण हिस्सा।",
-        "जिसे OAuth authentication कहते हैं।",
-        "OAuth की मदद से application आपके Google account की permission प्राप्त करती है।",
-        "इसके लिए आपको अपना Google password Python code में नहीं डालना पड़ता।",
-        "Client ID application की पहचान बताती है।",
-        "Client secret confidential client authentication में इस्तेमाल हो सकता है।",
-        "Access token authorized API requests भेजने में मदद करता है।",
-        "और refresh token नया access token प्राप्त करने के काम आता है।",
-        "इन credentials को कभी public repository में upload मत कीजिए।",
-        "आगे हम इन्हें GitHub Secrets में सुरक्षित तरीके से रखेंगे।",
-        "अगर किसी token का exposure हो जाए तो उसे revoke करके नया token बनाइए।"
+        "OAuth application को password दिए बिना account access देता है।",
+        "Client ID application की पहचान है और client secret confidential authentication के लिए है।",
+        "Access token API requests authorize करता है।",
+        "Refresh token नया access token प्राप्त करता है।",
+        "Credentials GitHub Secrets में रखें।",
+        "Token leak हो तो revoke करके नया बनाएं।"
       ]
     },
     {
@@ -324,20 +268,12 @@
         "source": "Google Auth Platform"
       },
       "captions": [
-        "Google Cloud Console में Google Auth Platform खोलिए।",
-        "अगर setup शुरू करने का option दिखाई देता है तो उसे चुनिए।",
-        "App name में YouTube Automation लिख सकते हैं।",
-        "User support email में अपना सही email address select कीजिए।",
-        "Developer contact information भी भर दीजिए।",
-        "अब Audience section खोलिए।",
-        "Personal Google account के लिए External audience की जरूरत पड़ सकती है।",
-        "अगर application Testing mode में है तो अपना account test users में add कीजिए।",
-        "अब Data Access section में जाइए।",
-        "YouTube upload और Google Drive read-only के लिए जरूरी scopes configure कीजिए।",
-        "Testing mode में इन scopes वाले refresh tokens आम तौर पर सात",
-        "दिनों में expire होते हैं।",
-        "Production publishing और verification की requirements अपने use case के अनुसार check करें।",
-        "OAuth app verification और YouTube API audit अलग प्रक्रियाएँ हैं।"
+        "Google Auth Platform में Branding खोलकर app name, support email और developer contact भरें।",
+        "Audience में personal account के लिए External चुनना पड़ सकता है।",
+        "Testing mode में अपना account test users में जोड़ें।",
+        "Data Access में YouTube upload और Drive read-only scopes configure करें।",
+        "Testing में refresh token आम तौर पर सात दिनों में expire होता है।",
+        "OAuth verification और YouTube API audit अलग प्रक्रियाएँ हैं।"
       ]
     },
     {
@@ -360,18 +296,11 @@
         "source": "OAuth Client Configuration"
       },
       "captions": [
-        "अब Google Auth Platform के Clients section में जाइए।",
-        "Create Client button पर click कीजिए।",
-        "इस demonstration में हम Web Application वाला client इस्तेमाल करेंगे।",
-        "Client का नाम YouTube Automation Client रख सकते हैं।",
-        "Authorized redirect URIs वाले section को खोजिए।",
-        "यहाँ Google OAuth Playground का सही redirect address add कीजिए।",
-        "Screen पर दिखाया गया address बिल्कुल वैसा ही होना चाहिए।",
-        "इसके बाद Create button दबाइए।",
-        "अब आपको Client ID और Client Secret मिलेंगे।",
-        "दोनों credentials को सुरक्षित जगह पर रखिए।",
-        "इन्हें किसी public screenshot या GitHub file में expose मत कीजिए।",
-        "Redirect URI mismatch आए तो spelling और trailing slash की जाँच करें।"
+        "Clients में Create Client खोलकर Web Application चुनें।",
+        "नाम YouTube Automation Client रखें।",
+        "Authorized redirect URIs में स्क्रीन पर दिखाया OAuth Playground address ठीक वैसा ही डालें।",
+        "Create करके Client ID और Client Secret सुरक्षित रखें।",
+        "Redirect mismatch आए तो spelling और trailing slash जाँचें।"
       ]
     },
     {
@@ -394,24 +323,13 @@
         "source": "OAuth Playground"
       },
       "captions": [
-        "अब browser में Google OAuth Playground खोलिए।",
-        "ऊपर दिखाई देने वाले settings icon पर click कीजिए।",
-        "Use your own OAuth credentials वाला option enable कीजिए।",
-        "Google Cloud से प्राप्त Client ID यहाँ paste कीजिए।",
-        "इसके बाद Client Secret enter कीजिए।",
-        "अब हमें दो जरूरी permissions select करनी हैं।",
-        "पहली permission है YouTube upload।",
-        "दूसरी permission है Google Drive read-only।",
-        "इनके पूरे scope addresses screen पर हैं।",
-        "Authorize APIs button दबाइए।",
-        "अपना सही Google account और YouTube channel चुनिए।",
-        "Permission details पढ़कर केवल जरूरी access approve कीजिए।",
-        "अब Exchange authorization code for tokens पर click कीजिए।",
-        "यहाँ मिलने वाले refresh token को सुरक्षित रखिए।",
-        "इसी token से workflow आगे authorized API access प्राप्त करेगा।",
-        "Offline access जरूरी है।",
-        "यदि refresh token नहीं मिलता तो consent और offline authorization settings जाँचें।",
-        "किसी अनजान application को अपना token न दें।"
+        "OAuth Playground खोलकर settings में Use your own OAuth credentials enable करें।",
+        "अपनी Client ID और Secret डालें।",
+        "स्क्रीन पर दिए YouTube upload और Drive read-only scopes चुनें।",
+        "Authorize APIs दबाकर सही account और channel चुनें।",
+        "Permission पढ़कर approve करें, फिर Exchange authorization code for tokens दबाएँ।",
+        "Refresh token सुरक्षित रखें।",
+        "न मिले तो offline access और consent settings जाँचें।"
       ]
     },
     {
@@ -434,18 +352,12 @@
         "source": "GitHub"
       },
       "captions": [
-        "अब GitHub की website खोलिए।",
-        "अगर account नहीं है तो पहले अपना account बना लीजिए।",
-        "Login करने के बाद New Repository का option चुनिए।",
-        "Repository का नाम YouTube Auto Uploader रख सकते हैं।",
-        "Visibility में Private select कीजिए।",
-        "README initialize करने का option भी चुन सकते हैं।",
-        "अब Create Repository पर click कीजिए।",
-        "Repository हमारे automation project की files रखने का काम करेगी।",
-        "GitHub Actions इसी repository से workflow चलाएगा।",
-        "Account security के लिए two-factor authentication भी enable रखिए।",
-        "यदि आपके पास पहले से इसी काम का project है तो नया",
-        "बनाने की जरूरत नहीं है।"
+        "GitHub में login करके New Repository चुनें।",
+        "नाम youtube-auto-uploader रखें, visibility Private चुनें और README initialize करें।",
+        "Create Repository दबाएँ।",
+        "यहीं Python code और workflow files रहेंगी।",
+        "Account में two-factor authentication रखें।",
+        "Existing project है तो duplicate repository न बनाएँ।"
       ]
     },
     {
@@ -468,20 +380,12 @@
         "source": "Encrypted Repository Secrets"
       },
       "captions": [
-        "अब repository की Settings खोलिए।",
-        "Left side में Secrets and Variables वाला section खोजिए।",
-        "इसके अंदर Actions पर click कीजिए।",
-        "New Repository Secret का button दबाइए।",
-        "पहले secret का नाम Google Client ID रखेंगे।",
-        "Screen पर दिखाए गए uppercase नाम को बिल्कुल वैसा ही लिखिए।",
-        "Value में अपनी Client ID paste कीजिए।",
-        "इसी तरह Google Client Secret वाला दूसरा secret बनाइए।",
-        "तीसरे secret में Google Refresh Token save कीजिए।",
-        "और चौथे secret में Google Drive Folder ID रखिए।",
-        "Secret names और Python environment variables एक दूसरे से match होने चाहिए।",
-        "Credentials को सीधे code में लिखने की गलती मत कीजिए।",
-        "और workflow logs में token print भी मत करवाइए।",
-        "यदि secret का नाम गलत है तो script को स्पष्ट error देकर रुकना चाहिए।"
+        "Repository Settings में Secrets and Variables के अंदर Actions खोलें।",
+        "New Repository Secret से स्क्रीन पर दिखाए चार uppercase नाम बनाएँ।",
+        "Client ID, Client Secret, Refresh Token और Drive Folder ID की values भरें।",
+        "नाम Python environment variables से बिल्कुल match होने चाहिए।",
+        "Credentials code या logs में न लिखें।",
+        "Missing secret पर script स्पष्ट error देकर रुके।"
       ]
     },
     {
@@ -504,16 +408,13 @@
         "source": "Repository File Architecture"
       },
       "captions": [
-        "अब repository के अंदर चार जरूरी files बनाएँगे।",
-        "पहली file है upload dot py।",
-        "इसमें video selection से लेकर YouTube upload तक का पूरा logic रहेगा।",
-        "दूसरी file है requirements dot txt, जिसमें जरूरी Python libraries लिखेंगे।",
-        "तीसरी file GitHub Actions workflow की होगी।",
-        "इसका पूरा path screen पर देख सकते हैं।",
-        "चौथी file है uploaded dot JSON।",
-        "इसमें पहले upload हुई videos का record रहेगा।",
-        "शुरुआत में इस file के अंदर एक खाली JSON array रखिए।",
-        "इस तरह हमारा पूरा project व्यवस्थित रहेगा।"
+        "चार files बनाएँ।",
+        "upload dot py में automation logic होगा।",
+        "requirements dot txt में libraries रहेंगी।",
+        "Workflow का path स्क्रीन पर है।",
+        "uploaded dot JSON में upload history रखेंगे।",
+        "शुरुआत में खाली JSON array रखें।",
+        "इस structure से code और state अलग रहेंगे।"
       ]
     },
     {
@@ -536,14 +437,10 @@
         "source": "pip install -r requirements.txt"
       },
       "captions": [
-        "अब requirements file में दो जरूरी libraries लिखिए।",
-        "पहली है Google API Python Client।",
-        "इससे हम Drive और YouTube की APIs इस्तेमाल करेंगे।",
-        "दूसरी है Google Auth, जो authentication संभालेगी।",
-        "GitHub runner pip install command से इन्हें install करेगा।",
-        "अपने mobile में Python install करने की जरूरत नहीं है।",
-        "Successful testing के बाद library versions pin कर दीजिए,",
-        "ताकि future updates से workflow अचानक खराब न हो।"
+        "Requirements file में google API Python client और google auth लिखें।",
+        "पहली library Drive और YouTube requests के लिए है, दूसरी authentication संभालती है।",
+        "Runner pip install से dependencies लगाएगा।",
+        "Successful test के बाद versions pin करें ताकि updates से workflow न टूटे।"
       ]
     },
     {
@@ -566,29 +463,14 @@
         "source": "Illustrative Python excerpt; secrets via os.environ"
       },
       "captions": [
-        "अब upload dot py file खोलिए और authentication logic तैयार कीजिए।",
-        "सबसे पहले OS और JSON libraries import करेंगे।",
-        "OS library से environment variables पढ़ पाएँगे।",
-        "इसके बाद google oauth two credentials module से Credentials class import कीजिए।",
-        "Google auth transport requests से Request और google API client discovery से",
-        "build function import करें।",
-        "अब Credentials object बनाएँगे।",
-        "इसमें token की शुरुआती value None रख सकते हैं।",
-        "Refresh token, client ID और client secret environment variables से प्राप्त होंगे।",
-        "Token URI में Google का official OAuth endpoint इस्तेमाल करेंगे।",
-        "इसके बाद credentials की refresh method चलाएँगे।",
-        "यह refresh token की मदद से नया access token प्राप्त करेगी।",
-        "अब build function से Drive version three का service object बनाएँगे।",
-        "इसी तरह YouTube version three का service object तैयार करेंगे।",
-        "अगर authentication fail होती है, तो आगे का upload शुरू नहीं होना चाहिए।",
-        "चारों secret names को पहले validate करें।",
-        "Python में os dot environ के square brackets से value पढ़ने पर",
-        "missing key का error मिलेगा।",
-        "Client ID के लिए GOOGLE_CLIENT_ID और client secret के लिए GOOGLE_CLIENT_SECRET नाम इस्तेमाल करें।",
-        "Refresh token के लिए GOOGLE_REFRESH_TOKEN रखें।",
-        "Folder के लिए GOOGLE_DRIVE_FOLDER_ID पढ़ें।",
-        "Token endpoint है oauth two dot google APIs dot com slash token।",
-        "इन values को print करने की जरूरत नहीं है।"
+        "Upload dot py में OS, JSON, Credentials, Request और build import करें।",
+        "Environment से Client ID, Secret और Refresh Token पढ़ें।",
+        "Credentials object में token None, refresh token, token URI और दोनों scopes दें।",
+        "Screen पर दिए code में creds dot refresh, Request के साथ नया access token लेता है।",
+        "फिर build से Drive version three और YouTube version three clients बनाएँ।",
+        "Missing credentials या invalid grant पर upload शुरू न करें।",
+        "Token कभी print न करें।",
+        "पहले read-only request और channel authorization verify करें।"
       ]
     },
     {
@@ -611,27 +493,14 @@
         "source": "Drive API files.list — repeat for each page"
       },
       "captions": [
-        "Authentication के बाद Google Drive से videos खोजेंगे।",
-        "सबसे पहले environment variable से folder ID प्राप्त कीजिए।",
-        "अब एक search query तैयार करेंगे।",
-        "इसमें folder ID को parent के रूप में इस्तेमाल करेंगे।",
-        "Trashed false रखने से deleted files results में नहीं आएँगी।",
-        "इस उदाहरण में video MP4 MIME type की condition रखेंगे।",
-        "अब Drive API की files list method चलाएँगे।",
-        "Fields में file ID, name, size और checksum माँग सकते हैं।",
-        "पहले page token की value None रखिए।",
-        "अगर next page token मिलता है तो उसी query के साथ अगले",
-        "request में pageToken दीजिए।",
-        "सभी pages मिलने तक loop चलाइए।",
-        "पुरानी upload history से सभी file IDs compare करेंगे।",
-        "Pending list से केवल पहली video select होगी।",
-        "अगर list खाली है तो बिना upload किए निकल जाएँ।",
-        "उदाहरण के लिए पहले page में सौ files और दूसरे page में",
-        "बीस files हो सकती हैं।",
-        "सिर्फ पहले page को पढ़ने पर बाकी बीस files कभी select नहीं होंगी।",
-        "इसलिए response से nextPageToken पढ़कर अगली request में भेजना जरूरी है।",
-        "Files को creation time और ID के आधार पर स्थिर क्रम में रख सकते हैं।",
-        "Folder के अंदर दूसरे folders हों तो यह query उनकी files अपने आप नहीं खोजेगी।"
+        "Folder ID environment से पढ़ें।",
+        "Drive query में parent folder, MP4 MIME type और trashed false रखें।",
+        "Files list में ID, name, size, checksum और next page token माँगें।",
+        "Pagination से सभी pages पढ़ें, केवल पहला page नहीं।",
+        "Upload history में मौजूद file IDs और उपलब्ध checksums हटाएँ।",
+        "Pending record वाली file को दोबारा न चुनें।",
+        "स्थिर क्रम में एक नई file चुनें।",
+        "कोई eligible file नहीं है तो workflow बिना upload के सफलतापूर्वक समाप्त हो।"
       ]
     },
     {
@@ -654,19 +523,12 @@
         "source": "Illustrative state guard"
       },
       "captions": [
-        "अब duplicate prevention का logic समझते हैं।",
-        "GitHub का हर नया runner temporary environment में शुरू होता है।",
-        "इसलिए सिर्फ memory में upload history रखना पर्याप्त नहीं होगा।",
-        "Uploaded JSON file से पुराने records पढ़ेंगे।",
-        "हर successful record में Drive file ID और YouTube video ID रखें।",
-        "Available checksum से identical video files पहचानने में भी मदद मिलेगी।",
-        "Upload शुरू करने से पहले pending record को repository में commit और push करें।",
-        "Push fail हो तो upload शुरू नहीं होना चाहिए।",
-        "अगर upload के दौरान connection टूट जाए, तो तुरंत नई upload request मत भेजिए।",
-        "Pending record मिलने पर अगला run रोकें और YouTube Studio में जाँच करें।",
-        "Confirm होने पर उसी record में video ID जोड़ें।",
-        "यदि upload नहीं हुई तो review के बाद pending state reset करें।",
-        "इससे duplicate uploads का जोखिम कम होगा, लेकिन exact once की guarantee नहीं है।"
+        "Uploaded JSON में file ID, checksum, status और YouTube video ID रखें।",
+        "Upload से पहले pending record durable storage में commit और push करें।",
+        "इससे runner crash होने पर अगला execution उसी file को तुरंत upload नहीं करेगा।",
+        "API response मिलने पर status uploaded और video ID save करें।",
+        "Pending record की manual reconciliation करें।",
+        "केवल filename से duplicate पहचानना पर्याप्त नहीं है।"
       ]
     },
     {
@@ -689,17 +551,12 @@
         "source": "Illustrative download loop"
       },
       "captions": [
-        "अब selected video को download करेंगे।",
-        "Google API Client से Media IO Base Download class import कीजिए।",
-        "Selected file की ID से get media request बनाएँगे।",
-        "इसके बाद local video file को binary write mode में खोलेंगे।",
-        "Downloader object में output file और request pass करेंगे।",
-        "एक loop की मदद से next chunk method चलाएँगे।",
-        "जब तक download complete नहीं होता, loop चलता रहेगा।",
-        "Download पूरा होने पर local file का size check कीजिए।",
-        "अगर Drive से मिला expected size अलग है, तो upload रोक दीजिए।",
-        "इस demonstration में MP4 files इस्तेमाल कर रहे हैं।",
-        "बड़ी videos के लिए runner storage और execution time का भी ध्यान रखें।"
+        "MediaIoBaseDownload import करके Drive client से get media request बनाएँ।",
+        "Local temporary MP4 file binary mode में खोलें।",
+        "Downloader के next chunk से पूरा download होने तक loop चलाएँ।",
+        "File size और उपलब्ध checksum जाँचें।",
+        "Download अधूरा हो तो upload न करें।",
+        "Successful upload के बाद temporary file साफ करें।"
       ]
     },
     {
@@ -722,24 +579,14 @@
         "source": "Reviewed topic-based metadata"
       },
       "captions": [
-        "Video upload करने से पहले उसका metadata तैयार करेंगे।",
-        "Metadata में title, description, tags और category शामिल होते हैं।",
-        "सबसे आसान तरीका है हर video के साथ reviewed metadata रखना।",
-        "अगर metadata उपलब्ध नहीं है, तो filename से basic topic प्राप्त कर सकते हैं।",
-        "Filename के underscores और अनावश्यक extension हटा दीजिए।",
-        "Title स्पष्ट होना चाहिए और सौ characters की limit के अंदर रहना चाहिए।",
-        "Description में बताइए कि viewer को video से क्या सीखने मिलेगा।",
-        "Relevant hashtags भी description में शामिल कर सकते हैं।",
-        "Tags में केवल उसी topic से जुड़े keywords रखें।",
-        "Tags की कुल पाँच सौ characters वाली limit में separators और multiword",
-        "tags की counting भी ध्यान रखें।",
-        "Education tutorial के लिए category ID सत्ताईस इस्तेमाल कर सकते हैं, यदि उपलब्ध हो।",
-        "Automatic metadata बनाने का मतलब unrelated keywords जोड़ना नहीं है।",
-        "यदि AI से metadata बनवाना चाहते हैं तो उसे video की वास्तविक",
-        "script या summary दें।",
-        "केवल filename देखकर ऐसे features या benefits मत लिखवाइए जो video में नहीं हैं।",
-        "AI service की free limits और data handling पहले जाँचें।",
-        "इस basic uploader में किसी paid AI API की जरूरत नहीं है।"
+        "Reviewed metadata या स्पष्ट filename से video का वास्तविक topic लें।",
+        "Title आकर्षक लेकिन सही हो और सौ characters से अधिक न हो।",
+        "Description में tutorial का सार, उपयोगी links और relevant hashtags रखें।",
+        "Tags की कुल पाँच सौ character सीमा जाँचें।",
+        "Unrelated trending keywords और झूठे earning claims न जोड़ें।",
+        "Metadata को upload से पहले validate करें।",
+        "AI generation इस्तेमाल हो तो facts और links verify करें।",
+        "Screen का उदाहरण filename आधारित fallback दिखाता है।"
       ]
     },
     {
@@ -762,17 +609,12 @@
         "source": "Illustrative request body"
       },
       "captions": [
-        "अब YouTube upload के लिए request body तैयार करेंगे।",
-        "Python dictionary के अंदर दो मुख्य sections रखेंगे।",
-        "पहला है snippet, और दूसरा है status।",
-        "Snippet में title, description, tags और category ID देंगे।",
-        "Status section में privacy status को private रखेंगे।",
-        "इससे testing के दौरान video public नहीं होगी।",
-        "Screen पर made for kids की value false दिखाई गई है।",
-        "यह उदाहरण बच्चों के लिए विशेष रूप से नहीं बनाए गए technical tutorial का है।",
-        "आपको अपनी actual video के अनुसार यह setting तय करनी होगी।",
-        "गलत audience declaration कभी इस्तेमाल मत कीजिए।",
-        "अब हमारी request body YouTube API के लिए तैयार है।"
+        "YouTube request body में snippet और status रखें।",
+        "Snippet में title, description, tags और सही category ID दें।",
+        "Status में privacyStatus private रखें।",
+        "Made for kids declaration वास्तविक audience के अनुसार तय करें।",
+        "हर video के लिए metadata validate करें।",
+        "पहले private test करें, public publishing अलग approval के बाद ही हो।"
       ]
     },
     {
@@ -795,27 +637,14 @@
         "source": "Illustrative resumable upload loop"
       },
       "captions": [
-        "अब सबसे महत्वपूर्ण हिस्सा, automatic video upload।",
-        "Google API Client से Media File Upload class import कीजिए।",
-        "इसमें downloaded MP4 file का path देंगे।",
-        "MIME type को video MP4 रखेंगे।",
-        "इस उदाहरण में आठ megabyte का chunk size इस्तेमाल कर रहे हैं।",
-        "Resumable की value true रखेंगे।",
-        "अब YouTube service की videos insert method से request बनाएँगे।",
-        "Part में snippet और status दोनों शामिल करेंगे।",
-        "Body में हमारा तैयार metadata और media body में video file जाएगी।",
-        "इसके बाद next chunk method को loop में चलाएँगे।",
-        "Upload complete होने पर API response प्राप्त होगा।",
-        "उस response की ID हमारी YouTube video ID है।",
-        "इसे तुरंत persistent upload history में save करना जरूरी है।",
-        "Runner बंद हो जाने पर नया upload अपने आप पुराने session को resume नहीं करेगा।",
-        "Upload complete होने के बाद भी YouTube की video processing में समय लग सकता है।",
-        "अगर किसी chunk पर temporary error आए तो उसी resumable request के",
-        "भीतर सीमित retry करना बेहतर है।",
-        "नया videos insert call भेजने से duplicate बनने का खतरा है।",
-        "यदि response खो गया हो और upload का परिणाम पता नहीं हो,",
-        "तो pending state को बनाए रखें।",
-        "YouTube Studio में सही video पहचानकर ही अगला निर्णय लें।"
+        "MediaFileUpload से local MP4 खोलें और resumable true रखें।",
+        "YouTube videos insert में part snippet और status, body और media दें।",
+        "Screen का loop next chunk से progress और response लेता है।",
+        "Response में video ID मिलते ही उसे durable history में save करें।",
+        "Temporary network या server errors पर सीमित backoff रखें।",
+        "Ambiguous failure में नया upload शुरू न करें।",
+        "पहले Studio और pending record से जाँचें कि video पहले से बनी तो नहीं।",
+        "Quota और permanent permission errors पर रुकें।"
       ]
     },
     {
@@ -838,16 +667,12 @@
         "source": "YouTube Data API thumbnails.set"
       },
       "captions": [
-        "अब uploaded long video पर custom thumbnail लगाना सीखते हैं।",
-        "Google Drive में video के साथ matching thumbnail रख सकते हैं।",
-        "Thumbnail के लिए सोलह बाय नौ aspect ratio इस्तेमाल कीजिए।",
-        "बारह सौ अस्सी बाय सात सौ बीस resolution एक सामान्य विकल्प है।",
-        "Thumbnail file download करके Media File Upload object बनाएँगे।",
-        "इसके बाद YouTube की thumbnails set method चलाएँगे।",
-        "इसमें पहले से प्राप्त video ID इस्तेमाल होगी।",
-        "अगर thumbnail upload fail हो जाए, तो पूरी video दोबारा upload मत कीजिए।",
-        "केवल उसी video ID पर thumbnail retry करें।",
-        "Shorts के thumbnail controls अलग होते हैं।"
+        "Video के लिए matching JPG या PNG thumbnail तैयार करें।",
+        "Long video में सोलह बाय नौ और 1280 by 720 रखें।",
+        "पहले सफल upload की video ID history में save करें।",
+        "फिर thumbnails set API में video ID और image दें।",
+        "Channel eligibility और image size limits जाँचें।",
+        "Thumbnail fail हो तो video दोबारा upload न करें।"
       ]
     },
     {
@@ -870,32 +695,18 @@
         "source": "YAML excerpts — add jobs, runner and env mapping"
       },
       "captions": [
-        "अब Python script को cloud में चलाने के लिए GitHub Actions configure करेंगे।",
-        "Repository में Add File से Create New File चुनिए।",
-        "File का पूरा path dot GitHub slash workflows slash upload dot YAML है।",
-        "सबसे ऊपर workflow का नाम लिखेंगे।",
-        "Trigger में workflow dispatch रखेंगे, जिससे manual execution संभव होगा।",
-        "Permissions में contents write केवल persistent history update करने के लिए चाहिए।",
-        "Concurrency group एक ही automation के overlapping executions को सीमित करेगा।",
-        "Cancel in progress को false रखेंगे।",
-        "अब jobs के अंदर upload नाम की job बनाएँगे।",
-        "Runner के लिए Ubuntu latest इस्तेमाल करेंगे।",
-        "Checkout action repository की files उपलब्ध करवाएगा।",
-        "Setup Python action Python environment तैयार करेगा।",
-        "इसके बाद pip install command से dependencies install होंगी।",
-        "आखिरी step Python upload script चलाएगा।",
-        "Environment section में Google Client ID, Google Client Secret,",
-        "Google Refresh Token और Google Drive Folder ID map कीजिए।",
-        "Secret names बिल्कुल वही होने चाहिए जो हमने पहले बनाए थे।",
-        "Workflow save करते समय YAML indentation जरूर check कीजिए।",
-        "Screen पर YAML का छोटा अंश है, पूरा workflow नहीं।",
-        "YAML में jobs के अंदर upload job और उसके अंदर runs on तथा steps लिखिए।",
-        "Python setup में with के अंदर python version तीन दशमलव ग्यारह रख सकते हैं।",
-        "Upload step के env में हर variable को dollar sign और double",
-        "curly braces वाले secrets expression से जोड़िए।",
-        "उदाहरण के लिए GOOGLE_CLIENT_ID की value secrets dot GOOGLE_CLIENT_ID होगी।",
-        "यही pattern बाकी तीन variables के लिए इस्तेमाल करें।",
-        "Git commands चलाने से पहले bot का user name और email configure करें।"
+        "Workflow file में name और workflow dispatch trigger रखें ताकि manual test कर सकें।",
+        "Job ubuntu latest runner पर चलेगा।",
+        "Contents write permission history commit के लिए है।",
+        "Concurrency group में cancel in progress false रखें ताकि overlapping uploads न हों।",
+        "Checkout के बाद Python setup और pip install चलाएँ।",
+        "Environment में चारों GitHub Secrets map करें।",
+        "फिर Python upload script execute करें।",
+        "Screen पर YAML indentation ध्यान से देखें।",
+        "Pending और uploaded records script के अंदर durable push होने चाहिए, केवल अंत में नहीं।",
+        "Push failure पर upload रोकें या pending reconciliation करें।",
+        "Token logs में न आए।",
+        "Schedule अभी disabled रखें और Actions permissions जाँचें।"
       ]
     },
     {
@@ -918,26 +729,14 @@
         "source": "Persist before upload and after response"
       },
       "captions": [
-        "अब upload history को permanently save करेंगे।",
-        "इसके लिए uploaded JSON file इस्तेमाल होगी।",
-        "Upload से पहले pending record repository में save कीजिए।",
-        "Successful response मिलने पर YouTube video ID प्राप्त होगी।",
-        "अब record का status uploaded कर दीजिए।",
-        "JSON dump से updated history file लिखेंगे।",
-        "Git commit और push से बदलाव repository में सुरक्षित होंगे।",
-        "इसके लिए GitHub bot की identity और write permission configure होनी चाहिए।",
-        "Python में subprocess run के साथ check true रखिए ताकि Git command",
-        "fail होने पर script रुक जाए।",
-        "अगर history save नहीं होती, तो अगला upload रोक दीजिए।",
-        "पहले पुराने upload का status verify कीजिए।",
-        "Git की identity के लिए github actions bot का नाम और उसका",
-        "noreply email इस्तेमाल कर सकते हैं।",
-        "पहले pending record में file ID और checksum लिखें।",
-        "JSON file को temporary file में लिखकर replace करने से अधूरी local",
-        "write का जोखिम कम होगा।",
-        "Git push सफल होने के बाद ही upload request भेजें।",
-        "Successful response मिलते ही record update करके push करें, thumbnail से पहले।",
-        "यदि runner बीच में बंद हो जाए तो pending record अगली execution को रोक देगा।"
+        "Upload शुरू करने से पहले uploaded JSON में pending record लिखें।",
+        "Git add, commit और push सफल होने पर ही API call करें।",
+        "Response से video ID लेकर status uploaded करें और फिर commit push करें।",
+        "Runner बंद होने या push fail होने पर pending record अगली run को रोकता है।",
+        "Studio में video ढूँढकर record reconcile करें।",
+        "Branch protection और write permissions जाँचें।",
+        "Concurrency एक साथ दो executions रोकने में मदद करती है।",
+        "Pending file को बिना verification retry न करें।"
       ]
     },
     {
@@ -960,18 +759,13 @@
         "source": "UTC cron example — disabled during testing"
       },
       "captions": [
-        "अब automation की timing configure करते हैं।",
-        "उदाहरण के लिए दिन में पाँच upload slots रखेंगे।",
-        "सुबह नौ बजे और दोपहर बारह बजे।",
-        "फिर तीन बजे, शाम छह बजे और रात नौ बजे।",
-        "UTC आधारित cron में समय convert करना होगा।",
-        "इसके लिए भारतीय समय से पाँच घंटे तीस मिनट घटाइए।",
-        "सुबह नौ बजे का UTC समय तीन बजकर तीस मिनट होगा।",
-        "बाकी timings का conversion screen पर देख सकते हैं।",
-        "अब workflow के schedule section में यह cron expression लिखिए।",
-        "हर execution में केवल एक नई video select होगी।",
-        "GitHub का scheduled workflow कभी कभी delay हो सकता है।",
-        "Private testing पूरी होने तक schedule enable मत कीजिए।"
+        "Private tests पास होने के बाद schedule जोड़ें।",
+        "उदाहरण में नौ, बारह, तीन, छह और नौ बजे भारतीय समय है।",
+        "GitHub cron के लिए पाँच घंटे तीस मिनट घटाकर UTC लिखें।",
+        "Screen पर सही UTC values हैं।",
+        "Scheduled jobs में delay संभव है।",
+        "Runner minutes और quota देखकर frequency तय करें।",
+        "Public publishing के लिए अलग approval जरूरी है।"
       ]
     },
     {
@@ -994,25 +788,14 @@
         "source": "Illustrative test result, not a real execution"
       },
       "captions": [
-        "अब अपने automation का पहला practical test करेंगे।",
-        "Google Drive में एक छोटी original video upload कीजिए।",
-        "GitHub repository के Actions tab में जाइए।",
-        "YouTube Auto Upload workflow select कीजिए।",
-        "Run Workflow button से execution शुरू करें।",
-        "अब workflow logs में authentication check कीजिए।",
-        "इसके बाद video selection और download की स्थिति देखिए।",
-        "Successful upload होने पर YouTube video ID मिलेगी।",
-        "YouTube Studio खोलकर Content section में जाइए।",
-        "वहाँ नई video का privacy status private होना चाहिए।",
-        "Video चलाकर audio और picture quality check कीजिए।",
-        "Title, description, tags और thumbnail भी verify करें।",
-        "अगर workflow green है लेकिन video नहीं दिख रही,",
-        "तो पहले log में returned video ID देखें।",
-        "संभव है कोई pending video मिली ही न हो।",
-        "एक ही test file रखकर workflow फिर चलाएँ।",
-        "इस बार कोई नया upload नहीं होना चाहिए।",
-        "यदि दूसरी video बन जाती है तो schedule शुरू करने से पहले",
-        "history logic ठीक करें।"
+        "Drive में छोटी original MP4 रखें और Actions में workflow खोलें।",
+        "Run Workflow दबाकर main branch चुनें।",
+        "Logs में download, metadata और upload result जाँचें।",
+        "Studio में सही channel पर private video, title, description और thumbnail देखें।",
+        "उसी file के साथ फिर run करें।",
+        "दूसरी upload नहीं होनी चाहिए।",
+        "Pending और uploaded history भी जाँचें।",
+        "Failure होने पर schedule enable न करें।"
       ]
     },
     {
@@ -1035,16 +818,12 @@
         "source": "GitHub Actions and API logs"
       },
       "captions": [
-        "अगर workflow red दिखाई दे, तो failed step खोलिए।",
-        "सबसे पहले exact error message पढ़ना जरूरी है।",
-        "चार सौ तीन Forbidden में permissions और error reason check करें।",
-        "Quota exceeded होने पर Google Cloud की API usage देखें।",
-        "Channel की daily upload limit भी अलग हो सकती है।",
-        "File not found आए तो Drive folder ID और access check करें।",
-        "Temporary server errors के लिए सीमित retries रखिए।",
-        "हर retry के बीच बढ़ता हुआ delay इस्तेमाल करें।",
-        "लेकिन permanent errors पर लगातार retry मत कीजिए।",
-        "समस्या ठीक होने के बाद private test दोबारा चलाइए।"
+        "403 error में permission और API error reason पढ़ें।",
+        "Quota exceeded आए तो quota dashboard देखें।",
+        "File not found में folder ID और account access जाँचें।",
+        "429 या temporary server errors पर सीमित exponential backoff रखें।",
+        "Permanent errors को बार बार retry न करें।",
+        "Logs में secrets expose न हों।"
       ]
     },
     {
@@ -1067,17 +846,11 @@
         "source": "Google OAuth token management"
       },
       "captions": [
-        "Automation में एक common समस्या token expiry की होती है।",
-        "Access token expire होने पर refresh token नया access token प्राप्त करता है।",
-        "लेकिन refresh token भी expire या revoke हो सकता है।",
-        "External application के Testing mode में ऐसे refresh tokens सात दिनों में",
-        "expire हो सकते हैं।",
-        "Invalid grant error आने पर OAuth configuration check कीजिए।",
-        "जरूरत होने पर OAuth Playground से दोबारा authorization करें।",
-        "नया refresh token प्राप्त करके GitHub Secrets खोलिए।",
-        "Google Refresh Token वाले secret की value update करें।",
-        "Token को code या workflow logs में कभी expose मत कीजिए।",
-        "अब manual private upload test से connection verify करें।"
+        "Refresh token revoke या expire हो सकता है।",
+        "External Testing mode में ऐसे tokens सात दिनों में expire हो सकते हैं।",
+        "Invalid grant आए तो OAuth configuration और publishing status जाँचें।",
+        "जरूरत पर Playground से नया refresh token लें और GitHub Secret update करें।",
+        "फिर manual private upload से connection verify करें।"
       ]
     },
     {
@@ -1092,20 +865,13 @@
         "Public publishing केवल approval के बाद"
       ],
       "captions": [
-        "Automation activate करने से पहले यह final checklist पूरी कीजिए।",
-        "Google Drive और YouTube का connection सही होना चाहिए।",
-        "हर execution में केवल एक नई video upload होनी चाहिए।",
-        "उसी video के साथ workflow दोबारा चलाकर duplicate prevention check करें।",
-        "Metadata और thumbnail की quality verify कीजिए।",
-        "GitHub Actions की usage limits और API quotas भी देखिए।",
-        "Public publishing के लिए लागू API audit requirements पूरी करें।",
+        "Final checklist में Drive और YouTube connection, एक upload प्रति run और duplicate prevention जाँचें।",
+        "Metadata, thumbnail, quotas और runner limits verify करें।",
         "Unverified API projects की uploads private तक सीमित हो सकती हैं।",
-        "सभी tests सफल होने और final approval मिलने के बाद ही automatic publishing शुरू कीजिए।",
-        "Original या licensed content इस्तेमाल करें।",
-        "Automation monetization की guarantee नहीं देता।",
-        "एक और बात, API project का audit और channel monetization दो अलग प्रक्रियाएँ हैं।",
-        "Private test पास होने से earning या public upload की अनुमति अपने आप नहीं मिलती।",
-        "Free runner minutes और storage की सीमा के अंदर ही अपनी upload frequency रखें।"
+        "Public upload से पहले लागू API audit requirements और approval पूरे करें।",
+        "OAuth verification, API audit और channel monetization अलग प्रक्रियाएँ हैं।",
+        "Original या licensed content रखें।",
+        "Automation earning की guarantee नहीं है।"
       ]
     },
     {
@@ -1115,10 +881,9 @@
       "title": "Your YouTube Automation",
       "subtitle": "KATARIA VERSE | Explore AI. Unlock the Future.",
       "captions": [
-        "तो इस तरह आप अपना YouTube automation system तैयार कर सकते हैं।",
-        "Google Drive, Python और GitHub Actions से manual uploading का काम कम हो जाएगा।",
-        "हमेशा original content और quality पर ध्यान दीजिए।",
-        "Video उपयोगी लगी हो तो like और subscribe जरूर करें।",
+        "अब आप Drive, Python और GitHub Actions से manual uploading कम कर सकते हैं।",
+        "हमेशा original content और quality पर ध्यान दें।",
+        "Video उपयोगी लगी तो like और subscribe करें।",
         "मिलते हैं अगली practical technology video में।"
       ]
     }
