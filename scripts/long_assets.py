@@ -10,6 +10,8 @@ import argparse
 import array
 import asyncio
 import json
+import hashlib
+import shutil
 import math
 import random
 import subprocess
@@ -61,21 +63,56 @@ async def speak(text: str, rate: int, path: Path):
             await asyncio.sleep(delay)
 
 
+CACHE = ROOT / ".long-audio-cache"
+PREVIEW = False
+MEASURE = False
+
+def probe(path):
+    value = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(path)], text=True).strip())
+    if not math.isfinite(value) or value <= 0:
+        raise ValueError("Invalid audio duration")
+    return value
+
+async def cached_voice(text, rate, path):
+    key = hashlib.sha256(json.dumps([text, SCRIPT["voice"], rate, "-2Hz", "WordBoundary", "v1"], ensure_ascii=False).encode()).hexdigest()
+    CACHE.mkdir(exist_ok=True)
+    audio, timing = CACHE / (key + ".mp3"), CACHE / (key + ".json")
+    try:
+        timed = json.loads(timing.read_text())
+        if not timed or any(len(w) != 2 or not 0 <= w[0] <= w[1] for w in timed):
+            raise ValueError("Invalid timings")
+        probe(audio)
+        shutil.copyfile(audio, path)
+        return timed
+    except (OSError, ValueError, TypeError, subprocess.CalledProcessError):
+        timed = await speak(text, rate, path)
+        probe(path)
+        shutil.copyfile(path, audio)
+        timing.write_text(json.dumps(timed))
+        return timed
+
 async def fit_voice():
     """Generate narration at the approved fixed rate and measure MP3 durations."""
     rate = SCRIPT["rate"]
     if rate != 5:
         raise SystemExit("Expected fixed +5% narration rate.")
-    words, needs = [], []
+    words, needs, report = [], [], []
     for scene in SCRIPT["scenes"]:
         path = ASSETS / "voice" / f"{scene['id']}.mp3"
-        timed = await speak(" ".join(scene["captions"]), rate, path)
-        duration = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(path)], text=True).strip())
+        timed = await cached_voice(" ".join(scene["captions"]), rate, path)
+        duration = probe(path)
+        length = LEAD + max(duration, timed[-1][1]) + TAIL
         words.append(timed)
-        needs.append(LEAD + max(duration, timed[-1][1]) + TAIL)
-    print(f"Measured timeline: {sum(needs):.2f}s at +5%")
-    if not 1200 <= sum(needs) <= 1320:
-        raise SystemExit("Narration outside 20–22 minutes; revise relevant script content.")
+        needs.append(length)
+        report.append({"id": scene["id"], "audio_seconds": duration, "timeline_seconds": length})
+        print(f"{scene['id']}: audio={duration:.2f}s timeline={length:.2f}s", flush=True)
+    total = sum(needs)
+    (PROPS.parent / "duration-report.json").write_text(json.dumps({"preview": PREVIEW, "scenes": report, "audio_seconds": sum(x["audio_seconds"] for x in report), "timeline_seconds": total}, indent=2))
+    print(f"Measured timeline: {total:.2f}s at +5%")
+    if not PREVIEW and not 1200 <= total <= 1320:
+        raise SystemExit("Narration outside 20–22 minutes; inspect duration-report.json.")
+    if PREVIEW and total < 40:
+        raise SystemExit("Selected preview scene is shorter than 40 seconds.")
     return words, needs
 
 
@@ -142,6 +179,8 @@ async def main(with_voice: bool) -> None:
         lengths = [s["seconds"] for s in SCRIPT["scenes"]]
         words = [[] for _ in lengths]
 
+    if MEASURE:
+        return
     voice, captions, offset, cuts = [], [], 0.0, [0]
     for scene, timed, seconds in zip(SCRIPT["scenes"], words, lengths):
         if with_voice:
@@ -155,14 +194,14 @@ async def main(with_voice: bool) -> None:
         cuts.append(round(offset * FPS))
     durations = [b - a for a, b in zip(cuts, cuts[1:])]
 
-    write_music(ASSETS / "music.wav", lengths)
+    write_music(ASSETS / "music.wav", [40] if PREVIEW else lengths)
 
     # Optional: official logos you downloaded yourself, e.g. public/long/logos/canva.png
     logos = {p.stem: f"long/logos/{p.name}" for p in (ASSETS / "logos").glob("*")
              if p.suffix.lower() in {".png", ".svg", ".webp", ".jpg"}}
 
     PROPS.write_text(json.dumps(
-        {"durations": durations, "voice": voice, "captions": captions,
+        {"durations": durations, "sceneIds": [s["id"] for s in SCRIPT["scenes"]], "voice": voice, "captions": captions,
          "music": "long/music.wav", "logos": logos},
         ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Wrote {PROPS.relative_to(ROOT)}")
@@ -171,4 +210,10 @@ async def main(with_voice: bool) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--no-voice", action="store_true")
-    asyncio.run(main(not parser.parse_args().no_voice))
+    parser.add_argument("--preview", action="store_true")
+    parser.add_argument("--measure", action="store_true")
+    args = parser.parse_args()
+    PREVIEW, MEASURE = args.preview, args.measure
+    if PREVIEW:
+        SCRIPT["scenes"] = [s for s in SCRIPT["scenes"] if s["id"] == "github_actions_configuration"]
+    asyncio.run(main(not args.no_voice))
