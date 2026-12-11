@@ -29,6 +29,7 @@ type Scene = {
 };
 type Props = {
   durations: number[];
+  sceneIds?: string[];
   voice: { src: string; from: number }[];
   captions: { text: string; from: number; to: number }[];
   music: string | null;
@@ -473,13 +474,15 @@ const Progress: React.FC<{ total: number }> = ({ total }) => {
 
 export const LongVideo: React.FC<Props> = ({
   durations,
+  sceneIds,
   voice,
   captions,
   music,
 }) => {
   const total = durations.reduce((a, b) => a + b, 0);
   let start = 0;
-  const scenes = SCENES.map((scene, i) => {
+  const selected = sceneIds ? sceneIds.map(id => { const scene = SCENES.find(s => s.id === id); if (!scene) throw new Error(`Unknown scene ${id}`); return scene; }) : SCENES;
+  const scenes = selected.map((scene, i) => {
     const from = start;
     start += durations[i];
     return { scene, from, length: durations[i] };
