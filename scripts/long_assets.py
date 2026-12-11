@@ -101,7 +101,7 @@ def write_music(path: Path, lengths: list) -> None:
     """Original ambient pad, soft pulse and a whoosh at every scene change."""
     total = sum(lengths)
     n = int(total * SAMPLE_RATE)
-    out = [0.0] * n
+    out = array.array("f", [0.0]) * n
     chords = [(110.0, 164.81, 261.63), (87.31, 174.61, 220.0),
               (130.81, 196.0, 329.63), (98.0, 146.83, 246.94)]
     bar = total / 8
