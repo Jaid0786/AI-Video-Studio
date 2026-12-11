@@ -258,6 +258,7 @@ const ToolScene: React.FC<{ scene: Scene; local: number; length: number }> = ({
   });
   const answerOpacity = interpolate(local, [typeEnd, typeEnd + 25], [0, 1], clamp);
   const cursorOn = Math.floor(local / 15) % 2 === 0;
+  const activeStep = Math.floor(local / Math.round(fps * 2.5)) % Math.max(1, steps.length);
 
   return (
     <AbsoluteFill style={{ padding: "105px 90px 180px 90px" }}>
@@ -313,8 +314,8 @@ const ToolScene: React.FC<{ scene: Scene; local: number; length: number }> = ({
                   opacity: t,
                   transform: `translateX(${(1 - t) * -60}px)`,
                   background: `linear-gradient(110deg, ${colors[i % 4]}20, rgba(15,20,40,0.88))`,
-                  border: `1px solid ${colors[i % 4]}55`,
-                  boxShadow: `0 8px 28px #0006`,
+                  border: `1px solid ${colors[i % 4]}${activeStep === i ? "ff" : "55"}`,
+                  boxShadow: activeStep === i ? `0 0 28px ${colors[i % 4]}55` : `0 8px 28px #0006`,
                   borderRadius: 22,
                   padding: "15px 22px",
                   display: "flex",
