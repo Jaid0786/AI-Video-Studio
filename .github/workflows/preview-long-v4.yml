@@ -21,17 +21,28 @@ jobs:
           sudo apt-get install -y fonts-noto-core ffmpeg
           ffprobe -version
           pip install "edge-tts>=7.2,<8"
+      - uses: actions/cache@v4
+        with:
+          path: .long-audio-cache
+          key: long-audio-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            long-audio-v1-
       - name: Generate voiceover, music and subtitle timing
-        run: python scripts/long_assets.py
+        run: python -m py_compile scripts/long_assets.py && python scripts/long_assets.py --preview
       - name: Check TypeScript
         run: pnpm exec tsc --noEmit
       - name: Render 1920x1080 MP4
         run: >
           pnpm exec remotion render src/long/index.ts LongVideo
-          out/v4-preview.mp4 --props=out/long-props.json --frames=1140-2339
+          out/v4-preview.mp4 --props=out/long-props.json --frames=0-1199
           --codec=h264 --crf=18 --jpeg-quality=95
       - uses: actions/upload-artifact@v4
         with:
           name: v4-preview
           path: |
             out/v4-preview.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: duration-report
+          path: out/duration-report.json
