@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import subprocess
+import time
 from pathlib import Path
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
@@ -56,6 +57,8 @@ def main():
             raise RuntimeError("Pending upload requires reconciliation")
         video_id=record["video_id"]
     else:
+        if any(str(v.get("run_id"))==a.run_id or str(v.get("artifact_id"))==a.artifact_id for v in history["uploads"].values()):
+            raise RuntimeError("Approved source already recorded with another checksum; refusing duplicate upload")
         playlist=channels[0]["contentDetails"]["relatedPlaylists"]["uploads"]
         token=None
         while True:
@@ -72,9 +75,20 @@ def main():
             if status: print("Upload progress:",round(status.progress()*100),flush=True)
         video_id=response["id"]
         uploaded(history,checksum,video_id,save)
-    items=yt.videos().list(part="snippet,status,processingDetails",id=video_id).execute()["items"]
-    if len(items)!=1 or items[0]["snippet"]["channelId"]!=expected or items[0]["status"]["privacyStatus"]!="private":
-        raise RuntimeError("Upload verification failed")
+    for attempt in range(4):
+        items=yt.videos().list(part="snippet,status,processingDetails",id=video_id).execute(num_retries=3)["items"]
+        if items:
+            break
+        if attempt<3:
+            time.sleep(15)
+    if len(items)!=1:
+        raise RuntimeError(f"Existing video {video_id} unavailable via API; count={len(items)}. No replacement upload authorized.")
+    if items[0]["snippet"]["channelId"]!=expected:
+        raise RuntimeError("Existing video belongs to a different channel; refusing changes")
+    privacy=items[0]["status"].get("privacyStatus")
+    if privacy!="private":
+        raise RuntimeError(f"Existing video privacy is {privacy!r}, expected private; refusing changes")
+    print(f"Verified existing private video {video_id}; processing={items[0].get('processingDetails',{}).get('processingStatus','unknown')}",flush=True)
     if history["uploads"][checksum]["thumbnail"]!="complete":
         yt.thumbnails().set(videoId=video_id,media_body=MediaFileUpload(a.thumbnail)).execute(num_retries=3)
         thumbnail_done(history,checksum,save)
