@@ -1,6 +1,12 @@
 name: Render long video (Hindi/Hinglish)
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Narration measurement or final render
+        type: choice
+        options: [measure, render]
+        default: measure
 jobs:
   render:
     name: Render long video
@@ -21,24 +27,36 @@ jobs:
           sudo apt-get install -y fonts-noto-core ffmpeg
           ffprobe -version
           pip install "edge-tts>=7.2,<8"
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         with:
           path: .long-audio-cache
           key: long-audio-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             long-audio-v1-
-      - name: Generate voiceover, music and subtitle timing
-        run: python -m py_compile scripts/long_assets.py && python scripts/long_assets.py
+      - name: Generate and measure narration
+        run: python -m py_compile scripts/long_assets.py && python scripts/long_assets.py --measure
+      - uses: actions/cache/save@v4
+        if: always()
+        continue-on-error: true
+        with:
+          path: .long-audio-cache
+          key: long-audio-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Generate music and subtitle timing
+        if: inputs.mode == 'render'
+        run: python scripts/long_assets.py
       - name: Check TypeScript
         run: pnpm exec tsc --noEmit
       - name: Render 1920x1080 MP4
+        if: inputs.mode == 'render'
         run: >
           pnpm exec remotion render src/long/index.ts LongVideo
           out/long-video.mp4 --props=out/long-props.json
           --codec=h264 --crf=18 --jpeg-quality=95
       - name: Render 1280x720 thumbnail
+        if: inputs.mode == 'render'
         run: pnpm exec remotion still src/long/index.ts LongThumbnail out/long-thumbnail.png
       - uses: actions/upload-artifact@v4
+        if: inputs.mode == 'render'
         with:
           name: long-video
           path: |
