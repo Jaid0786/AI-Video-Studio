@@ -1,0 +1,47 @@
+{
+  "fps": 30,
+  "voice": "hi-IN-MadhurNeural",
+  "rate": -4,
+  "scenes": [
+    {
+      "id": "hook",
+      "seconds": 4.5,
+      "captions": ["रुकिए! ये तीन free AI tools", "आपका काफ़ी time बचाएँगे।"]
+    },
+    {
+      "id": "perplexity",
+      "seconds": 7,
+      "captions": [
+        "नंबर एक, Perplexity।",
+        "सवाल पूछिए,",
+        "sources के साथ जवाब पाइए,",
+        "और खुद check कीजिए।"
+      ]
+    },
+    {
+      "id": "notebook",
+      "seconds": 7,
+      "captions": [
+        "नंबर दो, Gemini Notebook,",
+        "यानी पुराना NotebookLM।",
+        "अपनी PDF या notes डालिए,",
+        "और आसान summary पाइए।"
+      ]
+    },
+    {
+      "id": "canva",
+      "seconds": 7,
+      "captions": [
+        "नंबर तीन, Canva।",
+        "बस अपना idea लिखिए,",
+        "और AI से poster या",
+        "presentation design बनाइए।"
+      ]
+    },
+    {
+      "id": "cta",
+      "seconds": 4.5,
+      "captions": ["Reel save कर लीजिए,", "और follow कीजिए।"]
+    }
+  ]
+}
