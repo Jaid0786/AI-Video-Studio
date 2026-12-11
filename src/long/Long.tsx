@@ -360,21 +360,31 @@ const ToolScene: React.FC<{ scene: Scene; local: number; length: number }> = ({
               boxShadow: `0 0 60px ${accent}33`,
               display: "flex",
               flexDirection: "column",
-              gap: 26,
+              gap: scene.id === "blender" ? 12 : 26,
             }}
           >
             <div style={{ fontSize: 26, color: MUTED, letterSpacing: 2 }}>
               ●  ●  ●     {scene.name} · DEMO
             </div>
-            {scene.id === "notebooklm" && <div style={{display:"flex",gap:10,fontSize:21,flexWrap:"wrap"}}>{["Report.pdf","Class notes","Ideas.txt","+ Source जोड़ें"].map((name,i)=><div key={name} style={{padding:"8px 12px",borderRadius:9,border:`1px solid ${colors[i]}`,color:colors[i],opacity:interpolate(local,[30+i*9,45+i*9],[0,1],clamp)}}>{name}</div>)}</div>}
+            {scene.id === "blender" && <div style={{height:285,position:"relative",overflow:"hidden",borderRadius:18,background:"radial-gradient(ellipse at 50% 40%,#233b60,#101827 75%)",perspective:700}}>
+              <div style={{position:"absolute",bottom:20,left:"15%",width:"70%",height:90,transform:"rotateX(65deg)",backgroundImage:"linear-gradient(#35e0ff33 1px,transparent 1px),linear-gradient(90deg,#35e0ff33 1px,transparent 1px)",backgroundSize:"28px 28px"}}/>
+              <div style={{position:"absolute",left:"50%",top:15,width:150,height:245,transformStyle:"preserve-3d",transform:`translateX(-50%) rotateY(${Math.sin(local/45)*28}deg)`}}>
+                <div style={{position:"absolute",left:40,top:0,width:70,height:70,borderRadius:"50%",background:"radial-gradient(circle at 30% 25%,#fff0c7,#d69a66 55%,#70452f)",boxShadow:"0 8px 15px #0007"}}><div style={{position:"absolute",top:29,left:18,width:8,height:10,borderRadius:8,background:"#152033",boxShadow:"25px 0 #152033"}}/></div>
+                <div style={{position:"absolute",left:31,top:72,width:88,height:92,borderRadius:24,background:"linear-gradient(110deg,#7eeaff,#1684bd 55%,#123b68)"}}/>
+                {[0,1].map(i=><div key={i} style={{position:"absolute",left:i?112:12,top:77,width:25,height:85,borderRadius:18,transformOrigin:"50% 12px",transform:`rotate(${i? -65-55*Math.sin(local/12):12}deg)`,background:"linear-gradient(90deg,#7eeaff,#17649c)"}}><div style={{position:"absolute",bottom:-9,width:25,height:25,borderRadius:"50%",background:"radial-gradient(circle at 30% 25%,#ffe6bd,#bd8053)"}}/></div>)}
+                {[0,1].map(i=><div key={i} style={{position:"absolute",left:36+i*44,top:158,width:34,height:75,borderRadius:13,background:"linear-gradient(90deg,#566b92,#18253f)"}}/>)}
+              </div>
+              <div style={{position:"absolute",left:14,top:12,color:"#a5f3fc",fontSize:19}}>POSE MODE · illustrative demo</div>
+              <div style={{position:"absolute",bottom:8,left:16,right:16,height:8,background:"#34445b",borderRadius:8}}><div style={{width:`${(local%48)/48*100}%`,height:8,background:"#35e0ff",borderRadius:8}}/></div>
+            </div>}
             <div
               style={{
                 fontSize: 32,
                 color: TEXT,
                 background: CARD,
                 borderRadius: 18,
-                padding: "22px 26px",
-                minHeight: 90,
+                padding: scene.id === "blender" ? "8px 16px" : "22px 26px",
+                minHeight: scene.id === "blender" ? 35 : 90,
               }}
             >
               {demo.question.slice(0, typed)}
