@@ -121,7 +121,6 @@ const Background: React.FC = () => {
 };
 
 const BrandOverlay: React.FC = () => {
-  const f = useCurrentFrame();
   return <AbsoluteFill style={{pointerEvents:"none"}}>
     <div style={{position:"absolute",right:70,top:32,display:"flex",alignItems:"center",gap:18,color:"#dceaff",fontSize:22,letterSpacing:3}}>
       <div style={{border:"2px solid #35e0ff",borderRadius:12,padding:"8px 12px",fontWeight:900,boxShadow:"0 0 24px #35e0ff55"}}>KV</div>KATARIA VERSE
