@@ -329,7 +329,10 @@
         "Authorize APIs दबाकर सही account और channel चुनें।",
         "Permission पढ़कर approve करें, फिर Exchange authorization code for tokens दबाएँ।",
         "Refresh token सुरक्षित रखें।",
-        "न मिले तो offline access और consent settings जाँचें।"
+        "न मिले तो offline access और consent settings जाँचें।",
+        "अगर authorization के बाद सिर्फ access token दिखे, तो पुराने consent को revoke करके फिर अनुमति दें।",
+        "Refresh token को किसी online decoder में paste करने की जरूरत नहीं है।",
+        "Playground में अपने OAuth client का उपयोग करना जरूरी है, वरना token की lifetime अलग हो सकती है।"
       ]
     },
     {
@@ -470,7 +473,12 @@
         "फिर build से Drive version three और YouTube version three clients बनाएँ।",
         "Missing credentials या invalid grant पर upload शुरू न करें।",
         "Token कभी print न करें।",
-        "पहले read-only request और channel authorization verify करें।"
+        "पहले read-only request और channel authorization verify करें।",
+        "उदाहरण के लिए runner शुरू होने पर access token खाली हो सकता है, यह सामान्य है।",
+        "Refresh request सफल होने के बाद library authorization header खुद बनाती है।",
+        "अगर secret का नाम गलत है तो environment में value नहीं मिलेगी।",
+        "इस स्थिति में स्पष्ट error दिखाएँ, लेकिन secret की value कभी नहीं।",
+        "पहले छोटी request से connection जाँचने पर बड़ी file download करने का समय बचता है।"
       ]
     },
     {
@@ -500,7 +508,12 @@
         "Upload history में मौजूद file IDs और उपलब्ध checksums हटाएँ।",
         "Pending record वाली file को दोबारा न चुनें।",
         "स्थिर क्रम में एक नई file चुनें।",
-        "कोई eligible file नहीं है तो workflow बिना upload के सफलतापूर्वक समाप्त हो।"
+        "कोई eligible file नहीं है तो workflow बिना upload के सफलतापूर्वक समाप्त हो।",
+        "मान लीजिए folder में तीन videos हैं और पहली दो history में मौजूद हैं।",
+        "Script तीसरी video चुनेगी, भले ही पहली file का नाम बदल दिया गया हो।",
+        "Drive file ID rename करने से नहीं बदलती।",
+        "अगर उसी content की नई copy बनाई जाए तो checksum तुलना उपयोगी होगी।",
+        "Shared Drive इस्तेमाल करते समय उसके लिए जरूरी list parameters भी जाँचें।"
       ]
     },
     {
@@ -528,7 +541,11 @@
         "इससे runner crash होने पर अगला execution उसी file को तुरंत upload नहीं करेगा।",
         "API response मिलने पर status uploaded और video ID save करें।",
         "Pending record की manual reconciliation करें।",
-        "केवल filename से duplicate पहचानना पर्याप्त नहीं है।"
+        "केवल filename से duplicate पहचानना पर्याप्त नहीं है।",
+        "मान लीजिए upload सफल हुआ लेकिन runner response मिलने से पहले बंद हो गया।",
+        "Pending status देखकर अगली run रुक जाएगी।",
+        "Studio में संबंधित video मिलने पर उसकी ID record में जोड़ें।",
+        "अगर कोई video नहीं मिलती तो स्थिति की पुष्टि करके ही pending entry हटाएँ।"
       ]
     },
     {
@@ -586,7 +603,11 @@
         "Unrelated trending keywords और झूठे earning claims न जोड़ें।",
         "Metadata को upload से पहले validate करें।",
         "AI generation इस्तेमाल हो तो facts और links verify करें।",
-        "Screen का उदाहरण filename आधारित fallback दिखाता है।"
+        "Screen का उदाहरण filename आधारित fallback दिखाता है।",
+        "उदाहरण के लिए Blender tutorial का title उसी काम का नाम बताए जो video में सिखाया गया है।",
+        "Description में prerequisites और सीखने वाले steps लिखें।",
+        "Long video के chapters वास्तविक timeline से बनाएँ।",
+        "पहला chapter zero minute से शुरू करें और timestamps बढ़ते क्रम में रखें।"
       ]
     },
     {
@@ -644,7 +665,12 @@
         "Temporary network या server errors पर सीमित backoff रखें।",
         "Ambiguous failure में नया upload शुरू न करें।",
         "पहले Studio और pending record से जाँचें कि video पहले से बनी तो नहीं।",
-        "Quota और permanent permission errors पर रुकें।"
+        "Quota और permanent permission errors पर रुकें।",
+        "बड़ी video के लिए छोटे chunks में data भेजना उपयोगी है।",
+        "Network टूटने पर उसी upload session की स्थिति जाँचें।",
+        "नई session बनाकर तुरंत वही file भेजना duplicate पैदा कर सकता है।",
+        "Progress percentage केवल भेजे गए data को दर्शाता है।",
+        "YouTube पर processing पूरी होने में अतिरिक्त समय लग सकता है।"
       ]
     },
     {
@@ -706,7 +732,12 @@
         "Pending और uploaded records script के अंदर durable push होने चाहिए, केवल अंत में नहीं।",
         "Push failure पर upload रोकें या pending reconciliation करें।",
         "Token logs में न आए।",
-        "Schedule अभी disabled रखें और Actions permissions जाँचें।"
+        "Schedule अभी disabled रखें और Actions permissions जाँचें।",
+        "YAML में spaces इस्तेमाल करें, tabs नहीं।",
+        "Secret mapping उसी step में रखें जहाँ Python script चलती है।",
+        "पहले manual execution में एक छोटी file चुनकर पूरा flow जाँचें।",
+        "Workflow का green होना अकेले पर्याप्त नहीं है, Studio में video भी देखें।",
+        "Runner की समय सीमा से बड़ी file के लिए अलग रणनीति चाहिए।"
       ]
     },
     {
@@ -736,7 +767,11 @@
         "Studio में video ढूँढकर record reconcile करें।",
         "Branch protection और write permissions जाँचें।",
         "Concurrency एक साथ दो executions रोकने में मदद करती है।",
-        "Pending file को बिना verification retry न करें।"
+        "Pending file को बिना verification retry न करें।",
+        "History file में timestamp रखना भी उपयोगी है।",
+        "इससे पता चलता है कि pending entry कब बनी थी।",
+        "अगर repository में किसी और ने बदलाव push किया है तो history overwrite न करें।",
+        "Conflict को सुरक्षित तरीके से हल करें और फिर record verify करें।"
       ]
     },
     {
@@ -795,7 +830,11 @@
         "उसी file के साथ फिर run करें।",
         "दूसरी upload नहीं होनी चाहिए।",
         "Pending और uploaded history भी जाँचें।",
-        "Failure होने पर schedule enable न करें।"
+        "Failure होने पर schedule enable न करें।",
+        "अगर thumbnail नहीं लगा लेकिन video मौजूद है तो केवल thumbnail request दोहराएँ।",
+        "Processing के दौरान कुछ quality options तुरंत उपलब्ध नहीं होंगे।",
+        "Video खुलने पर audio और subtitles भी जाँचें।",
+        "Test पूरा होने तक schedule और public visibility दोनों बंद रखें।"
       ]
     },
     {
@@ -823,7 +862,12 @@
         "File not found में folder ID और account access जाँचें।",
         "429 या temporary server errors पर सीमित exponential backoff रखें।",
         "Permanent errors को बार बार retry न करें।",
-        "Logs में secrets expose न हों।"
+        "Logs में secrets expose न हों।",
+        "Error का HTTP status और response reason अलग अलग जानकारी देते हैं।",
+        "Invalid grant में बार बार वही token भेजने से समस्या ठीक नहीं होगी।",
+        "पहले authorization सुधारें और फिर छोटी request चलाएँ।",
+        "Temporary failure के बाद retry से पहले pending history जरूर जाँचें।",
+        "Logs में केवल सुरक्षित identifiers और error category लिखें।"
       ]
     },
     {
