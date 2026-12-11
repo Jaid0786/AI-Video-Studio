@@ -12,6 +12,7 @@ import asyncio
 import json
 import math
 import random
+import subprocess
 import wave
 from pathlib import Path
 
@@ -23,7 +24,6 @@ FPS = SCRIPT["fps"]
 
 LEAD = 0.08  # silence before the voice starts in each scene
 TAIL = 0.12  # minimum silence after it
-MAX_RATE = 8  # fastest speaking rate (+8%) before we give up
 SAMPLE_RATE = 44100
 
 
@@ -62,24 +62,21 @@ async def speak(text: str, rate: int, path: Path):
 
 
 async def fit_voice():
-    """Speaks all scenes calmly, speeding up only if the total exceeds the script duration."""
+    """Generate narration at the approved fixed rate and measure MP3 durations."""
     rate = SCRIPT["rate"]
-    total = sum(s["seconds"] for s in SCRIPT["scenes"])
-    while True:
-        words = []
-        for scene in SCRIPT["scenes"]:
-            path = ASSETS / "voice" / f"{scene['id']}.mp3"
-            words.append(await speak(" ".join(scene["captions"]), rate, path))
-        needs = [LEAD + w[-1][1] + TAIL for w in words]
-        print(f"  voice needs {sum(needs):.2f}s of {total}s at {rate:+d}%")
-        if sum(needs) <= total:
-            # Never pad narration with long silent gaps. Validate extended tutorial length.
-            if total >= 1200 and sum(needs) < 1200:
-                raise SystemExit(f'Narration only {sum(needs):.1f}s; expand script to reach 20 minutes without silence.')
-            return words, needs
-        if rate >= MAX_RATE:
-            raise SystemExit("The voiceover is too long. Shorten the lines in src/long/script.json.")
-        rate = min(MAX_RATE, max(math.ceil((100 + rate) * sum(needs) / total - 100), rate + 3))
+    if rate != 5:
+        raise SystemExit("Expected fixed +5% narration rate.")
+    words, needs = [], []
+    for scene in SCRIPT["scenes"]:
+        path = ASSETS / "voice" / f"{scene['id']}.mp3"
+        timed = await speak(" ".join(scene["captions"]), rate, path)
+        duration = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(path)], text=True).strip())
+        words.append(timed)
+        needs.append(LEAD + max(duration, timed[-1][1]) + TAIL)
+    print(f"Measured timeline: {sum(needs):.2f}s at +5%")
+    if not 1200 <= sum(needs) <= 1320:
+        raise SystemExit("Narration outside 20–22 minutes; revise relevant script content.")
+    return words, needs
 
 
 def caption_times(captions: list, words: list, seconds: float):
