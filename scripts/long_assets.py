@@ -21,8 +21,8 @@ ASSETS = ROOT / "public/long"
 PROPS = ROOT / "out/long-props.json"
 FPS = SCRIPT["fps"]
 
-LEAD = 0.2  # silence before the voice starts in each scene
-TAIL = 0.15  # minimum silence after it
+LEAD = 0.08  # silence before the voice starts in each scene
+TAIL = 0.12  # minimum silence after it
 MAX_RATE = 8  # fastest speaking rate (+8%) before we give up
 SAMPLE_RATE = 44100
 
@@ -73,9 +73,10 @@ async def fit_voice():
         needs = [LEAD + w[-1][1] + TAIL for w in words]
         print(f"  voice needs {sum(needs):.2f}s of {total}s at {rate:+d}%")
         if sum(needs) <= total:
-            # Each scene lasts as long as its line, plus an equal share of the rest.
-            spare = (total - sum(needs)) / len(needs)
-            return words, [need + spare for need in needs]
+            # Never pad narration with long silent gaps. Validate extended tutorial length.
+            if total >= 1200 and sum(needs) < 1200:
+                raise SystemExit(f'Narration only {sum(needs):.1f}s; expand script to reach 20 minutes without silence.')
+            return words, needs
         if rate >= MAX_RATE:
             raise SystemExit("The voiceover is too long. Shorten the lines in src/long/script.json.")
         rate = min(MAX_RATE, max(math.ceil((100 + rate) * sum(needs) / total - 100), rate + 3))
