@@ -126,7 +126,6 @@ const BrandOverlay: React.FC = () => {
     <div style={{position:"absolute",right:70,top:32,display:"flex",alignItems:"center",gap:18,color:"#dceaff",fontSize:22,letterSpacing:3}}>
       <div style={{border:"2px solid #35e0ff",borderRadius:12,padding:"8px 12px",fontWeight:900,boxShadow:"0 0 24px #35e0ff55"}}>KV</div>KATARIA VERSE
     </div>
-    <div style={{position:"absolute",left:70,bottom:28,color:"#9aa7bd",fontSize:18,letterSpacing:2,opacity:0.7+0.15*Math.sin(f/45)}}>EXPLORE AI. UNLOCK THE FUTURE.</div>
   </AbsoluteFill>;
 };
 
@@ -143,7 +142,7 @@ const TitleScene: React.FC<{ scene: Scene; local: number }> = ({
         justifyContent: "center",
         alignItems: "center",
         textAlign: "center",
-        padding: 120,
+        padding: "80px 120px 200px",
       }}
     >
       <div
@@ -179,7 +178,7 @@ const NoteScene: React.FC<{ scene: Scene; local: number }> = ({
   const head = spring({ frame: local, fps, config: { damping: 18 } });
   return (
     <AbsoluteFill
-      style={{ justifyContent: "center", alignItems: "center", padding: 140 }}
+      style={{ justifyContent: "center", alignItems: "center", padding: "80px 140px 200px" }}
     >
       <div
         style={{
@@ -246,7 +245,7 @@ const ToolScene: React.FC<{ scene: Scene; local: number; length: number }> = ({
   const steps = scene.steps ?? [];
   const demo = scene.demo;
   const qLen = demo ? demo.question.length : 0;
-  const demoAt = Math.round(length * 0.42);
+  const demoAt = Math.min(45, Math.round(length * 0.1));
   const typeEnd = demoAt + 20 + qLen * 1.1;
   const typed = demo
     ? Math.floor(interpolate(local, [demoAt + 20, typeEnd], [0, qLen], clamp))
@@ -260,7 +259,7 @@ const ToolScene: React.FC<{ scene: Scene; local: number; length: number }> = ({
   const cursorOn = Math.floor(local / 15) % 2 === 0;
 
   return (
-    <AbsoluteFill style={{ padding: "90px 120px 200px 120px" }}>
+    <AbsoluteFill style={{ padding: "105px 90px 180px 90px" }}>
       <div
         style={{
           display: "flex",
@@ -275,7 +274,8 @@ const ToolScene: React.FC<{ scene: Scene; local: number; length: number }> = ({
             width: 120,
             height: 120,
             borderRadius: 30,
-            background: accent,
+            background: `linear-gradient(135deg, ${accent}, #8b5cf6)`,
+            boxShadow: `0 0 38px ${accent}66`,
             color: BG,
             fontSize: 78,
             fontWeight: 800,
@@ -287,7 +287,7 @@ const ToolScene: React.FC<{ scene: Scene; local: number; length: number }> = ({
           {scene.number}
         </div>
         <div>
-          <div style={{ fontSize: 84, fontWeight: 800, color: TEXT }}>
+          <div style={{ fontSize: 72, fontWeight: 800, color: TEXT }}>
             {scene.name}
           </div>
           <div style={{ fontSize: 42, color: accent, marginTop: 6 }}>
@@ -296,11 +296,11 @@ const ToolScene: React.FC<{ scene: Scene; local: number; length: number }> = ({
         </div>
       </div>
 
-      <div style={{ display: "flex", gap: 60, marginTop: 60 }}>
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 22 }}>
+      <div style={{ display: "flex", flexDirection: (scene.number ?? 1) % 2 === 0 ? "row-reverse" : "row", gap: 42, marginTop: 36, height: 580 }}>
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 14, justifyContent: "center" }}>
           {steps.map((st, i) => {
             const t = spring({
-              frame: local - 40 - i * 60,
+              frame: local - 12 - i * 18,
               fps,
               config: { damping: 18 },
             });
@@ -310,14 +310,15 @@ const ToolScene: React.FC<{ scene: Scene; local: number; length: number }> = ({
                 style={{
                   opacity: t,
                   transform: `translateX(${(1 - t) * -60}px)`,
-                  background: CARD,
-                  border: `1px solid ${BORDER}`,
+                  background: `linear-gradient(110deg, ${accent}20, rgba(15,20,40,0.88))`,
+                  border: `1px solid ${accent}55`,
+                  boxShadow: `0 8px 28px #0006`,
                   borderRadius: 22,
-                  padding: "24px 30px",
+                  padding: "15px 22px",
                   display: "flex",
                   gap: 24,
                   alignItems: "center",
-                  fontSize: 36,
+                  fontSize: 32,
                   color: TEXT,
                 }}
               >
@@ -346,13 +347,14 @@ const ToolScene: React.FC<{ scene: Scene; local: number; length: number }> = ({
         {demo && (
           <div
             style={{
-              width: 780,
+              width: 830,
+              boxSizing: "border-box",
               opacity: panel,
               transform: `perspective(1600px) rotateY(${(1-panel)*-12+Math.sin(local/180)*1.5}deg) scale(${0.95 + 0.05 * panel})`,
               background: "rgba(10,14,24,0.9)",
               border: `1px solid ${accent}55`,
               borderRadius: 28,
-              padding: 40,
+              padding: 28,
               boxShadow: `0 0 60px ${accent}33`,
               display: "flex",
               flexDirection: "column",
@@ -360,11 +362,11 @@ const ToolScene: React.FC<{ scene: Scene; local: number; length: number }> = ({
             }}
           >
             <div style={{ fontSize: 26, color: MUTED, letterSpacing: 2 }}>
-              ILLUSTRATIVE DEMO · NOT LIVE
+              ●  ●  ●     BROWSER SIMULATION · NOT LIVE
             </div>
             <div
               style={{
-                fontSize: 38,
+                fontSize: 32,
                 color: TEXT,
                 background: CARD,
                 borderRadius: 18,
@@ -377,10 +379,10 @@ const ToolScene: React.FC<{ scene: Scene; local: number; length: number }> = ({
             </div>
             <div
               style={{
-                fontSize: 34,
+                fontSize: 30,
                 color: accent,
                 opacity: answerOpacity,
-                lineHeight: 1.5,
+                lineHeight: 1.35,
               }}
             >
               {demo.answer}
