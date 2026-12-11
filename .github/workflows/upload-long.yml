@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   upload:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
       GH_TOKEN: ${{ github.token }}
@@ -36,8 +36,12 @@ jobs:
           python-version: '3.12'
       - name: Install dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get -o Dir::Etc::sourceparts=- update
+            sudo apt-get -o Dir::Etc::sourceparts=- install -y ffmpeg
+          fi
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
           pip install google-api-python-client google-auth pillow
       - name: Test modules
         run: |
