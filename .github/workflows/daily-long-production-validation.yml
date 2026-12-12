@@ -20,7 +20,7 @@ jobs:
           jobs=w["jobs"]
           assert jobs["validate"]["needs"]=="render"
           assert set(jobs["upload"]["needs"])=={"render","validate"}
-          assert jobs["render"]["outputs"]["artifact_id"]=="${{ steps.render_artifact.outputs.artifact-id }}"
+          assert jobs["render"]["outputs"]["artifact_id"]=="$"+"{{ steps.render_artifact.outputs.artifact-id }}"
           for name,job in jobs.items():
               for step in job["steps"]:
                   if step.get("uses","").startswith("actions/download-artifact"):
