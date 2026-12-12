@@ -1,0 +1,31 @@
+name: Final scheduling dry run
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/daily-long-schedule-test.yml]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyyaml
+      - run: |
+          python - <<'PY'
+          import yaml
+          from pathlib import Path
+          from datetime import datetime, timezone, timedelta
+          root=Path(".github/workflows")
+          g=(root/"daily-long-production.yml").read_text()
+          p=(root/"daily-long-publish.yml").read_text()
+          for raw,cron,hour in [(g,"30 2 * * *",8),(p,"30 13 * * *",19)]:
+              assert cron in raw
+              w=yaml.safe_load(raw)
+              assert "schedule" not in w[True]
+              m,h=map(int,cron.split()[:2])
+              assert datetime(2026,12,13,h,m,tzinfo=timezone.utc).astimezone(timezone(timedelta(hours=5,minutes=30))).hour==hour
+          assert "git push origin HEAD:main" in p
+          assert yaml.safe_load(p)[True]["workflow_dispatch"]["inputs"]["publish"]["default"] is False
+          print("Staged schedule timezone and publishing safeguards passed")
+          PY
