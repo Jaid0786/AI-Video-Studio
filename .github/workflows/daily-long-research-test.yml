@@ -1,0 +1,26 @@
+name: Daily long research test
+on:
+  push:
+    branches: [daily-long-video]
+    paths:
+      - scripts/daily_long_research.py
+      - .github/workflows/daily-long-research-test.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m py_compile scripts/daily_long_research.py
+      - run: python scripts/daily_long_research.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: daily-long-research
+          path: out/daily-long-research.json
