@@ -1,0 +1,53 @@
+name: Daily production reservation dry run
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/daily-long-reservation-test.yml]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python - <<'PY'
+          import json, base64, tempfile, os, subprocess
+          from pathlib import Path
+          from unittest.mock import patch
+          source=Path(".github/workflows/daily-long-production.yml").read_text()
+          block=source.split("      - name: Reserve verified topic and script in persistent history")[1].split("          PY")[0].split("          python - <<'PY'\n")[1]
+          code="\n".join(line[10:] for line in block.splitlines())
+          ledger={}
+          def read(*a,**kw):
+              return json.dumps({"sha":"mock","content":base64.b64encode(json.dumps(ledger).encode()).decode()}).encode()
+          def write(*a,**kw):
+              ledger.update(json.loads(base64.b64decode(json.loads(kw["input"])["content"])))
+          with tempfile.TemporaryDirectory() as tmp:
+              os.chdir(tmp)
+              Path("out").mkdir()
+              Path("out/daily-long-review.json").write_text(json.dumps({"candidate":{"title":"Example","url":"https://example.com/test"}}))
+              Path("out/daily-long-draft.json").write_text(json.dumps({"scenes":[{"captions":["Example"]}]}))
+              with patch.object(subprocess,"check_output",read), patch.object(subprocess,"run",write):
+                  exec(compile(code,"reservation","exec"),{})
+                  assert len(ledger)==1
+                  assert len(next(iter(ledger.values()))["script_sha256"])==64
+                  try:
+                      exec(compile(code,"reservation","exec"),{})
+                  except AssertionError as e:
+                      assert "Daily slot" in str(e)
+                  else:
+                      raise AssertionError("Duplicate daily reservation accepted")
+                  old=ledger.pop(next(iter(ledger)))
+                  ledger["2000-01-01"]=old
+                  try:
+                      exec(compile(code,"reservation","exec"),{})
+                  except AssertionError as e:
+                      assert "Duplicate source or script" in str(e)
+                  else:
+                      raise AssertionError("Duplicate historical source accepted")
+          print("Reservation, daily duplicate and historical duplicate tests passed")
+          PY
