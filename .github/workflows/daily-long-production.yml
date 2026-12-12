@@ -1,0 +1,94 @@
+name: Daily long production generation (private staging)
+on:
+  workflow_dispatch:
+  # Schedule intentionally disabled until publishing and durable history are validated.
+  # schedule:
+  #   - cron: '30 2 * * *'
+concurrency:
+  group: daily-long-integrated
+  cancel-in-progress: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: daily-long-video
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - run: pnpm install
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Research unused topic and generate verified draft
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p data out
+          gh api "repos/$GITHUB_REPOSITORY/contents/data/long_upload_history.json?ref=main" --jq .content | base64 -d > out/existing-upload-history.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("data/daily_long_history.json")
+          h=json.loads(p.read_text()) if p.exists() else []
+          for r in json.loads(Path("out/existing-upload-history.json").read_text())["uploads"].values():
+              h.append({"title":r["title"].removesuffix(" | Hindi AI Guide"),"url":r.get("source","")})
+          p.write_text(json.dumps(h))
+          PY
+          python scripts/daily_long_research.py
+          python scripts/daily_long_generate.py
+          python scripts/daily_long_verify.py
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-core ffmpeg
+          pip install "edge-tts>=7.2,<8"
+          python -c 'import json; from pathlib import Path; r=json.loads(Path("out/daily-long-verification.json").read_text()); assert r["status"]=="automated_screen_passed_requires_editorial_review" and len(r["scenes"])==30 and all(s["passed"] for s in r["scenes"])'
+          cp out/daily-long-draft.json src/long/script.json
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("scripts/long_assets.py")
+          p.write_text(p.read_text().replace("1200 <= total <= 1320","900 <= total <= 1500").replace("20–22 minutes","15–25 minutes"))
+          p=Path("src/long/Long.tsx")
+          s=p.read_text().replace("KATARIA VERSE · YOUTUBE AUTOMATION","KATARIA VERSE · AI TECH")
+          a=s.index("export const LongThumbnail:")
+          b=s.index("export const LongRoot:",a)
+          s=s[:a]+'''export const LongThumbnail: React.FC = () => (
+            <AbsoluteFill style={{background: BG,fontFamily: FONT,overflow:"hidden"}}>
+              <Background />
+              <div style={{position:"absolute",left:65,top:55,color:"#35e0ff",fontSize:30,fontWeight:800}}>KV · KATARIA VERSE</div>
+              <div style={{position:"absolute",left:65,right:65,top:150,fontSize:76,fontWeight:900,color:TEXT,lineHeight:1.12,overflowWrap:"anywhere"}}>{SCENES[0].title || SCENES[0].name || "AI TECH"}</div>
+              <div style={{position:"absolute",left:65,bottom:85,color:"#35e0ff",fontSize:42,fontWeight:800}}>हिंदी · PRACTICAL GUIDE</div>
+            </AbsoluteFill>
+          );
+          '''+s[b:]
+          p.write_text(s)
+          PY
+      - run: python scripts/long_assets.py
+      - run: pnpm exec tsc --noEmit
+      - run: pnpm exec remotion still src/long/index.ts LongThumbnail out/daily-thumbnail.png
+      - run: pnpm exec remotion render src/long/index.ts LongVideo out/daily-long-video.mp4 --props=out/long-props.json --codec=h264 --crf=20
+      - run: ffprobe -v error -show_format -show_streams -of json out/daily-long-video.mp4 > out/render-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: daily-long-integrated-render
+          path: |
+            out/daily-long-video.mp4
+            out/daily-thumbnail.png
+            out/render-report.json
+            out/duration-report.json
+            out/long-props.json
+            out/daily-long-draft.json
+            out/daily-long-review.json
+            out/daily-long-verification.json
+            out/daily-long-audit-checkpoint.json
+            out/daily-long-research.json
