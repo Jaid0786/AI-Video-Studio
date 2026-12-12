@@ -9,7 +9,7 @@ Create videos programmatically with Claude Code and Remotion. This starter kit p
 ## Features
 
 - **Pre-built video components** - Title slides, code blocks, diagrams, captions, and more
-- **AI-powered asset generation** - Generate images, videos, and voiceovers with slash commands
+- **AI-powered asset generation** - Generate images, videos, and voic eovers with slash commands
 - **Configurable rendering** - Customize fps and resolution with video presets
 - **Tailwind CSS styling** - Customize everything with familiar utility classes
 - **Transcript-based timing** - Sync visuals to voiceovers with word-level timestamps
