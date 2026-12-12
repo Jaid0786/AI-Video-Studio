@@ -1,0 +1,58 @@
+name: Daily long private upload test
+on:
+  push:
+    branches: [daily-long-video]
+    paths: [.github/workflows/daily-long-private-test.yml]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: kataria-long-upload
+  cancel-in-progress: false
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: daily-long-render
+          run-id: 48992647484
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: out
+      - uses: actions/download-artifact@v4
+        with:
+          name: daily-long-seo-report
+          run-id: 48999524694
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: out
+      - run: |
+          pip install pillow google-api-python-client google-auth
+          command -v ffprobe || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          python -m unittest discover -s tests -p 'test_long*.py' -v
+          python -c 'import hashlib,json; from pathlib import Path; r=json.loads(Path("out/media-validation.json").read_text()); f=open("out/daily-long-video.mp4","rb"); assert r["status"]=="passed" and hashlib.file_digest(f,"sha256").hexdigest()==r["sha256"]'
+      - name: Upload privately and verify channel and thumbnail
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          LONG_YOUTUBE_CHANNEL_ID: ${{ secrets.LONG_YOUTUBE_CHANNEL_ID }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python scripts/upload_long.py --run-id 48992647484 --artifact-id 16627013037 --video out/daily-long-video.mp4 --thumbnail out/daily-thumbnail.png --metadata out/long-metadata.json | tee out/private-upload.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: daily-long-private-upload-report
+          path: |
+            out/private-upload.log
+            out/media-validation.json
+            out/long-metadata.json
+            data/long_upload_history.json
