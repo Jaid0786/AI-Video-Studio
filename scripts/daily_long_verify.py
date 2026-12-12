@@ -52,6 +52,32 @@ def main():
                     claims=audit["claims"]
                     if not isinstance(claims,list): raise ValueError("Invalid claims array")
                     valid=audit["verdict"]=="supported" and isinstance(claims,list) and all(isinstance(x["quote"],str) and len(x["quote"].strip())>=12 and x["quote"] in evidence for x in claims)
+                    if not valid:
+                        original=json.loads(json.dumps(scene))
+                        for attempt in range(2):
+                            repair_prompt="Rewrite this Hindi/Hinglish note scene to remove ALL unsupported claims and exaggerations identified in the audit. Preserve id, kind, title, points, captions and approximately the original spoken word count. Attribute vendor claims to the vendor, distinguish hypothetical examples, do not invent facts. Return only the revised scene JSON. SOURCE: "+evidence+" AUDIT: "+json.dumps(audit,ensure_ascii=False)+" SCENE: "+json.dumps(scene,ensure_ascii=False)
+                            try:
+                                time.sleep(10)
+                                rr=api(model+":generateContent",{"contents":[{"parts":[{"text":repair_prompt}]}],"generationConfig":{"responseMimeType":"application/json","maxOutputTokens":8192}})
+                                rc=rr["candidates"][0]
+                                if rc.get("finishReason")!="STOP": continue
+                                revised=json.loads("".join(p.get("text","") for p in rc["content"]["parts"] if not p.get("thought")))
+                                if revised.get("id")!=original["id"] or revised.get("kind")!="note" or not isinstance(revised.get("title"),str) or any(not isinstance(revised.get(k),list) or not revised[k] or not all(isinstance(t,str) and t.strip() for t in revised[k]) for k in ("points","captions")): continue
+                                n=sum(len(t.split()) for t in revised["captions"])
+                                if not 60<=n<=120: continue
+                                revised["seconds"]=max(5,round(n/2))
+                                time.sleep(5)
+                                check=api(model+":generateContent",{"contents":[{"parts":[{"text":prompt.split(" SCENE: ")[0]+" SCENE: "+json.dumps(revised,ensure_ascii=False)}]}],"generationConfig":{"responseMimeType":"application/json","maxOutputTokens":8192}})
+                                cc=check["candidates"][0]
+                                if cc.get("finishReason")!="STOP": continue
+                                a=json.loads("".join(p.get("text","") for p in cc["content"]["parts"] if not p.get("thought")))
+                                if a["verdict"]=="supported" and isinstance(a["claims"],list) and all(isinstance(x["quote"],str) and len(x["quote"].strip())>=12 and x["quote"] in evidence for x in a["claims"]):
+                                    scene.clear(); scene.update(revised); audit=a; valid=True
+                                    print("Corrected and reverified",scene["id"],flush=True)
+                                    break
+                            except (HTTPError,ValueError,KeyError,IndexError,TypeError,TimeoutError) as e:
+                                print("Repair rejected",type(e).__name__,flush=True)
+                                time.sleep(45 if isinstance(e,HTTPError) and e.code==429 else 10)
                     report["scenes"].append({"id":scene["id"],"passed":valid,"audit":audit})
                     target.write_text(json.dumps(report,ensure_ascii=False,indent=2))
                     break
@@ -64,6 +90,12 @@ def main():
                     continue
             else: raise RuntimeError("No valid audit response")
         if all(s["passed"] for s in report["scenes"]) and report["scenes"]:
+            words=sum(len(t.split()) for s in draft["scenes"] for t in s["captions"])
+            if not 2000<=words<=3500: raise RuntimeError("Corrected script length outside target")
+            (OUT/"daily-long-draft.json").write_text(json.dumps(draft,ensure_ascii=False,indent=2))
+            review["words"]=words
+            review["status"]="automated_screen_passed_requires_editorial_review_rerender_required"
+            (OUT/"daily-long-review.json").write_text(json.dumps(review,ensure_ascii=False,indent=2))
             report["status"]="automated_screen_passed_requires_editorial_review"
         else: raise RuntimeError("Unsupported claims found")
     finally:
