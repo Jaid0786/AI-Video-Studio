@@ -2,7 +2,7 @@ name: Daily long factual verification test
 on:
   push:
     branches: [daily-long-video]
-    paths: [.github/workflows/daily-long-verify-test.yml]
+    paths: [.github/workflows/daily-long-verify-test.yml, scripts/daily_long_verify.py]
 permissions:
   contents: read
   actions: read
