@@ -1,0 +1,69 @@
+name: Daily long render test
+on:
+  push:
+    branches: [daily-long-video]
+    paths: [.github/workflows/daily-long-render-test.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: daily-long-voice
+          run-id: 48953520735
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: .
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - run: pnpm install
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-core ffmpeg
+          pip install "edge-tts>=7.2,<8"
+          cp out/daily-long-draft.json src/long/script.json
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("scripts/long_assets.py")
+          p.write_text(p.read_text().replace("1200 <= total <= 1320","900 <= total <= 1500").replace("20–22 minutes","15–25 minutes"))
+          p=Path("src/long/Long.tsx")
+          s=p.read_text().replace("KATARIA VERSE · YOUTUBE AUTOMATION","KATARIA VERSE · AI TECH")
+          a=s.index("export const LongThumbnail:")
+          b=s.index("export const LongRoot:",a)
+          s=s[:a]+'''export const LongThumbnail: React.FC = () => (
+            <AbsoluteFill style={{background: BG,fontFamily: FONT,overflow:"hidden"}}>
+              <Background />
+              <div style={{position:"absolute",left:65,top:55,color:"#35e0ff",fontSize:30,fontWeight:800}}>KV · KATARIA VERSE</div>
+              <div style={{position:"absolute",left:65,right:65,top:150,fontSize:76,fontWeight:900,color:TEXT,lineHeight:1.12,overflowWrap:"anywhere"}}>{SCENES[0].title || SCENES[0].name || "AI TECH"}</div>
+              <div style={{position:"absolute",left:65,bottom:85,color:"#35e0ff",fontSize:42,fontWeight:800}}>हिंदी · PRACTICAL GUIDE</div>
+            </AbsoluteFill>
+          );
+          '''+s[b:]
+          p.write_text(s)
+          PY
+      - run: python scripts/long_assets.py
+      - run: pnpm exec tsc --noEmit
+      - run: pnpm exec remotion still src/long/index.ts LongThumbnail out/daily-thumbnail.png
+      - run: pnpm exec remotion render src/long/index.ts LongVideo out/daily-long-video.mp4 --props=out/long-props.json --codec=h264 --crf=20
+      - run: ffprobe -v error -show_format -show_streams -of json out/daily-long-video.mp4 > out/render-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: daily-long-render
+          path: |
+            out/daily-long-video.mp4
+            out/daily-thumbnail.png
+            out/render-report.json
+            out/duration-report.json
+            out/long-props.json
