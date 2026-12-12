@@ -37,6 +37,13 @@ jobs:
                   assert len(next(iter(ledger.values()))["script_sha256"])==64
                   try:
                       exec(compile(code,"reservation","exec"),{})
+                  except SystemExit as e:
+                      assert e.code==0
+                  else:
+                      raise AssertionError("Identical retry not recognized")
+                  os.environ["GITHUB_RUN_ID"]="different-run"
+                  try:
+                      exec(compile(code,"reservation","exec"),{})
                   except AssertionError as e:
                       assert "Daily slot" in str(e)
                   else:
