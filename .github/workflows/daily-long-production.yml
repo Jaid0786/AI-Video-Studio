@@ -5,10 +5,10 @@ on:
   # schedule:
   #   - cron: '30 2 * * *'
 concurrency:
-  group: daily-long-integrated
+  group: daily-long-production
   cancel-in-progress: false
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
   render:
@@ -35,6 +35,7 @@ jobs:
         run: |
           mkdir -p data out
           gh api "repos/$GITHUB_REPOSITORY/contents/data/long_upload_history.json?ref=main" --jq .content | base64 -d > out/existing-upload-history.json
+          gh api "repos/$GITHUB_REPOSITORY/contents/data/production_long_history.json?ref=main" --jq .content | base64 -d > out/production-history.json
           python - <<'PY'
           import json
           from pathlib import Path
@@ -42,11 +43,35 @@ jobs:
           h=json.loads(p.read_text()) if p.exists() else []
           for r in json.loads(Path("out/existing-upload-history.json").read_text())["uploads"].values():
               h.append({"title":r["title"].removesuffix(" | Hindi AI Guide"),"url":r.get("source","")})
+          durable=Path("out/production-history.json")
+          if durable.exists():
+              h.extend(json.loads(durable.read_text()).values())
           p.write_text(json.dumps(h))
           PY
           python scripts/daily_long_research.py
           python scripts/daily_long_generate.py
           python scripts/daily_long_verify.py
+      - name: Reserve verified topic and script in persistent history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json, hashlib, base64, subprocess, os
+          from pathlib import Path
+          from datetime import datetime, timezone, timedelta
+          endpoint="repos/"+os.environ["GITHUB_REPOSITORY"]+"/contents/data/production_long_history.json"
+          current=json.loads(subprocess.check_output(["gh","api",endpoint+"?ref=main"]))
+          history=json.loads(base64.b64decode(current["content"]))
+          date=(datetime.now(timezone.utc)+timedelta(hours=5,minutes=30)).date().isoformat()
+          candidate=json.loads(Path("out/daily-long-review.json").read_text())["candidate"]
+          draft=json.loads(Path("out/daily-long-draft.json").read_text())
+          digest=hashlib.sha256(json.dumps([s["captions"] for s in draft["scenes"]],ensure_ascii=False,sort_keys=True).encode()).hexdigest()
+          assert date not in history, "Daily slot already reserved"
+          assert all(x["url"]!=candidate["url"] and x["script_sha256"]!=digest for x in history.values()), "Duplicate source or script"
+          history[date]={"title":candidate["title"],"url":candidate["url"],"script_sha256":digest,"status":"reserved","run_id":os.environ["GITHUB_RUN_ID"]}
+          body={"message":"Reserve daily long topic "+date,"branch":"main","sha":current["sha"],"content":base64.b64encode(json.dumps(history,ensure_ascii=False,indent=2).encode()).decode()}
+          subprocess.run(["gh","api","--method","PUT",endpoint,"--input","-"],input=json.dumps(body).encode(),check=True,stdout=subprocess.DEVNULL)
+          PY
       - run: |
           sudo apt-get update
           sudo apt-get install -y fonts-noto-core ffmpeg
