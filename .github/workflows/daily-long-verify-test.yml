@@ -3,6 +3,9 @@ on:
   push:
     branches: [daily-long-video]
     paths: [.github/workflows/daily-long-verify-test.yml, scripts/daily_long_verify.py, scripts/daily_long_generate.py]
+concurrency:
+  group: daily-long-factual-verification
+  cancel-in-progress: false
 permissions:
   contents: read
   actions: read
@@ -17,18 +20,24 @@ jobs:
           python-version: '3.12'
       - uses: actions/download-artifact@v4
         with:
-          name: daily-long-draft
-          run-id: 48953145668
+          name: daily-long-verification
+          run-id: 48980755708
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: out
-      - run: |
-          python -c 'import json; from pathlib import Path; p=Path("out"); r=json.loads((p/"daily-long-review.json").read_text()); (p/"daily-long-research.json").write_text(json.dumps({"candidates":[r["candidate"]]}))'
-          python scripts/daily_long_generate.py
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - uses: actions/cache/restore@v4
+        with:
+          path: out/daily-long-audit-checkpoint.json
+          key: daily-audit-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            daily-audit-
       - run: python scripts/daily_long_verify.py
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('out/daily-long-audit-checkpoint.json') != ''
+        with:
+          path: out/daily-long-audit-checkpoint.json
+          key: daily-audit-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -37,3 +46,4 @@ jobs:
             out/daily-long-verification.json
             out/daily-long-draft.json
             out/daily-long-review.json
+            out/daily-long-audit-checkpoint.json
