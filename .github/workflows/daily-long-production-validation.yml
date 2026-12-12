@@ -1,0 +1,32 @@
+name: Daily production integration dry run
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/daily-long-production-validation.yml]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyyaml
+      - run: |
+          python - <<'PY'
+          import yaml,re
+          from pathlib import Path
+          p=Path(".github/workflows/daily-long-production.yml")
+          w=yaml.safe_load(p.read_text())
+          jobs=w["jobs"]
+          assert jobs["validate"]["needs"]=="render"
+          assert set(jobs["upload"]["needs"])=={"render","validate"}
+          assert jobs["render"]["outputs"]["artifact_id"]=="${{ steps.render_artifact.outputs.artifact-id }}"
+          for name,job in jobs.items():
+              for step in job["steps"]:
+                  if step.get("uses","").startswith("actions/download-artifact"):
+                      assert "run-id" not in step["with"]
+                  for block in re.findall(r"python - <<'PY'\n(.*?)\nPY",step.get("run",""),re.S):
+                      compile(block,name,"exec")
+          assert "schedule" not in w.get(True,w.get("on",{}))
+          print("Production dependency, artifact wiring and inline Python checks passed")
+          PY
