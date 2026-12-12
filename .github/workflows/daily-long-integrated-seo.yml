@@ -1,0 +1,90 @@
+name: Daily integrated SEO and channel validation
+on:
+  push:
+    branches: [daily-long-video]
+    paths: [.github/workflows/daily-long-integrated-seo.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: daily-long-integrated-render
+          run-id: 49000316460
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: out
+      - run: pip install pillow google-api-python-client google-auth
+      - name: Validate media and prepare topic metadata
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json, hashlib, re
+          from pathlib import Path
+          from fractions import Fraction
+          from PIL import Image
+          from long_chapters import chapters, format_chapters
+          from long_seo import tag_cost
+          p=Path("out")
+          load=lambda n:json.loads((p/n).read_text())
+          draft=load("daily-long-draft.json")
+          review=load("daily-long-review.json")
+          audit=load("daily-long-verification.json")
+          assert len(audit["scenes"])==30 and all(s["passed"] for s in audit["scenes"])
+          report=load("duration-report.json")
+          probe=load("render-report.json")
+          v=next(s for s in probe["streams"] if s["codec_type"]=="video")
+          duration=float(probe["format"]["duration"])
+          assert 900<=duration<=1500 and abs(duration-report["timeline_seconds"])<1
+          assert (v["width"],v["height"],v["codec_name"])==(1920,1080,"h264") and Fraction(v["avg_frame_rate"])==30
+          assert any(s["codec_type"]=="audio" for s in probe["streams"])
+          with Image.open(p/"daily-thumbnail.png") as im:
+              assert im.size==(1280,720)
+              im.verify()
+          assert (p/"daily-thumbnail.png").stat().st_size<=2000000
+          topic=review["candidate"]["title"]
+          title=topic[:77].rstrip()+" | Hindi AI Guide"
+          items=chapters(report,draft)
+          tags=list(dict.fromkeys([topic[:80],"AI Hindi","AI tutorial","KATARIA VERSE","Artificial Intelligence","Hindi tech guide"]+[s["title"][:45] for s in draft["scenes"] if s.get("title")]))
+          selected=[]
+          for t in tags:
+              if tag_cost(selected+[t])<=490 and len(selected)<25: selected.append(t)
+          hashtags=["#AI","#HindiTutorial","#Tech","#ArtificialIntelligence","#KatariaVerse"]
+          description=topic+"\n\nइस वीडियो में विषय को हिंदी में समझाया गया है।\nOfficial source: "+review["candidate"]["url"]+"\n\nSubscribe to KATARIA VERSE.\n\nChapters\n"+format_chapters(items)+"\n\n"+" ".join(hashtags)
+          assert len(title)<=100 and len(description.encode())<=5000
+          metadata=dict(title=title,description=description,tags=selected,hashtags=hashtags,chapters=items,source=review["candidate"]["url"])
+          (p/"long-metadata.json").write_text(json.dumps(metadata,ensure_ascii=False,indent=2))
+          with (p/"daily-long-video.mp4").open("rb") as f: checksum=hashlib.file_digest(f,"sha256").hexdigest()
+          (p/"media-validation.json").write_text(json.dumps(dict(duration=duration,sha256=checksum,tag_count=len(selected),status="passed")))
+          PY
+      - name: Verify authorized channel without uploading
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          LONG_YOUTUBE_CHANNEL_ID: ${{ secrets.LONG_YOUTUBE_CHANNEL_ID }}
+        run: |
+          python - <<'PY'
+          import os
+          from google.oauth2.credentials import Credentials
+          from googleapiclient.discovery import build
+          for name in ("YOUTUBE_CLIENT_ID","YOUTUBE_CLIENT_SECRET","YOUTUBE_REFRESH_TOKEN","LONG_YOUTUBE_CHANNEL_ID"):
+              if not os.environ.get(name): raise SystemExit("Missing secret: "+name)
+          c=Credentials(None,refresh_token=os.environ["YOUTUBE_REFRESH_TOKEN"],token_uri="https://oauth2.googleapis.com/token",client_id=os.environ["YOUTUBE_CLIENT_ID"],client_secret=os.environ["YOUTUBE_CLIENT_SECRET"])
+          items=build("youtube","v3",credentials=c,cache_discovery=False).channels().list(part="id",mine=True).execute()["items"]
+          assert len(items)==1 and items[0]["id"]==os.environ["LONG_YOUTUBE_CHANNEL_ID"],"Target channel mismatch"
+          print("Authorized channel verified")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: daily-integrated-seo-report
+          path: |
+            out/long-metadata.json
+            out/media-validation.json
