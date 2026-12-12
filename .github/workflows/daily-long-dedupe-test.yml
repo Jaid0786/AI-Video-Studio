@@ -1,0 +1,50 @@
+name: Daily long duplicate protection test
+on:
+  push:
+    branches: [daily-long-video]
+    paths: [.github/workflows/daily-long-dedupe-test.yml]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Load persistent upload history and exclude previous topics
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p data out
+          gh api "repos/$GITHUB_REPOSITORY/contents/data/long_upload_history.json?ref=main" --jq .content | base64 -d > out/existing-upload-history.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          ledger=json.loads(Path("out/existing-upload-history.json").read_text())["uploads"]
+          h=[{"title":r["title"].removesuffix(" | Hindi AI Guide"),"url":r.get("source","")} for r in ledger.values()]
+          Path("data/daily_long_history.json").write_text(json.dumps(h))
+          assert len(ledger)==len(set(ledger))
+          assert len({r["video_id"] for r in ledger.values() if r.get("video_id")})==sum(bool(r.get("video_id")) for r in ledger.values())
+          PY
+          python scripts/daily_long_research.py
+          python - <<'PY'
+          import json
+          from scripts.daily_long_research import normalize
+          from pathlib import Path
+          h=json.loads(Path("data/daily_long_history.json").read_text())
+          c=json.loads(Path("out/daily-long-research.json").read_text())["candidates"]
+          assert not ({normalize(x["title"]) for x in h}&{normalize(x["title"]) for x in c})
+          assert not ({x["url"] for x in h if x["url"]}&{x["url"] for x in c})
+          assert len(c)==len({normalize(x["title"]) for x in c})==len({x["url"] for x in c})
+          print("Historical title exclusion and candidate uniqueness passed")
+          PY
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: upload-code
+      - name: Test existing upload ledger guards
+        working-directory: upload-code
+        run: python -m unittest discover -s tests -p test_long_history.py
