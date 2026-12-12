@@ -1,6 +1,9 @@
 name: Daily long production generation (private staging)
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/daily-long-production.yml]
   # Schedule intentionally disabled until publishing and durable history are validated.
   # schedule:
   #   - cron: '30 2 * * *'
@@ -46,8 +49,7 @@ jobs:
           for r in json.loads(Path("out/existing-upload-history.json").read_text())["uploads"].values():
               h.append({"title":r["title"].removesuffix(" | Hindi AI Guide"),"url":r.get("source","")})
           durable=Path("out/production-history.json")
-          if durable.exists():
-              import os
+          import os
           h.extend(x for x in json.loads(durable.read_text()).values() if x["run_id"]!=os.environ["GITHUB_RUN_ID"])
           p.write_text(json.dumps(h))
           PY
