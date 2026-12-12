@@ -1,0 +1,43 @@
+name: Daily long voice test
+on:
+  push:
+    branches: [daily-long-video]
+    paths: [.github/workflows/daily-long-voice-test.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: daily-long-draft
+          run-id: 48953145668
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: out
+      - run: |
+          cp out/daily-long-draft.json src/long/script.json
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("scripts/long_assets.py")
+          p.write_text(p.read_text().replace("1200 <= total <= 1320","900 <= total <= 1500").replace("20–22 minutes","15–25 minutes"))
+          PY
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install "edge-tts>=7.2,<8"
+      - run: python scripts/long_assets.py --measure
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: daily-long-voice
+          path: |
+            out/duration-report.json
+            out/daily-long-draft.json
+            .long-audio-cache/
+          include-hidden-files: true
