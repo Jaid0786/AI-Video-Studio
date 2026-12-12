@@ -1,0 +1,31 @@
+name: Daily long factual verification test
+on:
+  push:
+    branches: [daily-long-video]
+    paths: [.github/workflows/daily-long-verify-test.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: daily-long-draft
+          run-id: 48953145668
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: out
+      - run: python scripts/daily_long_verify.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: daily-long-verification
+          path: out/daily-long-verification.json
