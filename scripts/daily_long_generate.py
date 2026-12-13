@@ -16,7 +16,7 @@ def call(path,body=None):
     req=urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/"+path,data=json.dumps(body).encode() if body else None,headers={"x-goog-api-key":key,"Content-Type":"application/json"})
     with urllib.request.urlopen(req,timeout=180) as r:return json.load(r)
 models=[m["name"] for m in call("models?pageSize=100")["models"] if re.fullmatch(r"models/gemini-[0-9.]+-flash(?:-lite)?(?:-00[0-9])?",m["name"]) and "generateContent" in m.get("supportedGenerationMethods",[])]
-models.sort(key=lambda m: ("lite" in m, tuple(map(int,re.search(r"gemini-([0-9.]+)",m)[1].split(".")))),reverse=True)
+models.sort(key=lambda m: (m == "models/gemini-3.1-flash-lite", m == "models/gemini-3.5-flash-lite"), reverse=True)
 scenes=[]
 title=""
 unavailable=set()
