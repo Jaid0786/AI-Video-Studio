@@ -30,6 +30,16 @@
       "privacy": "private",
       "thumbnail": "complete",
       "video_id": "DhAcSIG11Rk"
+    },
+    "2d2f0f0ba62dbdb9fcb073a3fb0c470c24c5d133e912c4b21f56e0733340e8f9": {
+      "status": "pending",
+      "run_id": "49109736626",
+      "artifact_id": "16707759042",
+      "title": "Swarms, Solos, Messageboards, and Artifactory: When does it help to let a swa | Hindi AI Guide",
+      "created_at": "2026-12-14T01:23:15.971362+00:00",
+      "privacy": "private",
+      "thumbnail": "pending",
+      "video_id": null
     }
   },
   "rejected_uploads": [
