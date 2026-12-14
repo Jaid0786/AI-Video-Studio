@@ -8,7 +8,7 @@ from html.parser import HTMLParser
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/"out"
-HOSTS={"openai.com","www.openai.com","blog.google","github.blog","www.nasa.gov","blogs.windows.com","www.microsoft.com","huggingface.co","blog.mozilla.org","www.mozilla.org"}
+HOSTS={"openai.com","www.openai.com","blog.google","github.blog","www.nasa.gov","blogs.windows.com","www.microsoft.com","huggingface.co","blog.mozilla.org","www.mozilla.org","www.esa.int","www.nsf.gov","nsf.gov","www.nih.gov","nih.gov","www.smithsonianmag.com","www.apa.org","www.noaa.gov","noaa.gov"}
 class Page(HTMLParser):
     def __init__(self):
         super().__init__(); self.parts=[]; self.skip=0
