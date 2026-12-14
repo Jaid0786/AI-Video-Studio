@@ -1,9 +1,10 @@
 {
-  "2026-12-14": {
+  "2026-12-13": {
     "title": "Swarms, Solos, Messageboards, and Artifactory: When does it help to let a swarm talk?",
     "url": "https://huggingface.co/blog/training-swarms-part-2",
     "script_sha256": "8395bf1c29ff2423cb707bc78841b562970a44d8bdd745569538d40190965581",
-    "status": "reserved",
-    "run_id": "49109736626"
+    "status": "uploaded",
+    "run_id": "49109736626",
+    "video_id": "T5Fxx1KM7a0"
   }
 }
