@@ -1,9 +1,6 @@
 name: Daily long production generation (private staging)
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: [.github/workflows/daily-long-production.yml]
   # Schedule intentionally disabled until publishing and durable history are validated.
   # schedule:
   #   - cron: '30 2 * * *'
@@ -47,7 +44,7 @@ jobs:
           p=Path("data/daily_long_history.json")
           h=json.loads(p.read_text()) if p.exists() else []
           for r in json.loads(Path("out/existing-upload-history.json").read_text())["uploads"].values():
-              h.append({"title":r["title"].removesuffix(" | Hindi AI Guide"),"url":r.get("source","")})
+              h.append({"title":r["title"].removesuffix(" | Hindi AI Guide").removesuffix(" | Hindi Guide"),"url":r.get("source","")})
           durable=Path("out/production-history.json")
           import os
           h.extend(x for x in json.loads(durable.read_text()).values() if x["run_id"]!=os.environ["GITHUB_RUN_ID"])
@@ -67,7 +64,8 @@ jobs:
           endpoint="repos/"+os.environ["GITHUB_REPOSITORY"]+"/contents/data/production_long_history.json"
           current=json.loads(subprocess.check_output(["gh","api",endpoint+"?ref=main"]))
           history=json.loads(base64.b64decode(current["content"]))
-          date=(datetime.now(timezone.utc)+timedelta(hours=5,minutes=30)).date().isoformat()
+          run=json.loads(subprocess.check_output(["gh","api","repos/"+os.environ["GITHUB_REPOSITORY"]+"/actions/runs/"+os.environ["GITHUB_RUN_ID"]]))
+          date=(datetime.fromisoformat(run["created_at"].replace("Z","+00:00"))+timedelta(hours=5,minutes=30)).date().isoformat()
           candidate=json.loads(Path("out/daily-long-review.json").read_text())["candidate"]
           draft=json.loads(Path("out/daily-long-draft.json").read_text())
           digest=hashlib.sha256(json.dumps([s["captions"] for s in draft["scenes"]],ensure_ascii=False,sort_keys=True).encode()).hexdigest()
@@ -91,14 +89,14 @@ jobs:
           p=Path("scripts/long_assets.py")
           p.write_text(p.read_text().replace("1200 <= total <= 1320","900 <= total <= 1500").replace("20–22 minutes","15–25 minutes"))
           p=Path("src/long/Long.tsx")
-          s=p.read_text().replace("KATARIA VERSE · YOUTUBE AUTOMATION","KATARIA VERSE · AI TECH")
+          s=p.read_text().replace("KATARIA VERSE · YOUTUBE AUTOMATION","KATARIA VERSE · EDUCATION")
           a=s.index("export const LongThumbnail:")
           b=s.index("export const LongRoot:",a)
           s=s[:a]+'''export const LongThumbnail: React.FC = () => (
             <AbsoluteFill style={{background: BG,fontFamily: FONT,overflow:"hidden"}}>
               <Background />
               <div style={{position:"absolute",left:65,top:55,color:"#35e0ff",fontSize:30,fontWeight:800}}>KV · KATARIA VERSE</div>
-              <div style={{position:"absolute",left:65,right:65,top:150,fontSize:76,fontWeight:900,color:TEXT,lineHeight:1.12,overflowWrap:"anywhere"}}>{SCENES[0].title || SCENES[0].name || "AI TECH"}</div>
+              <div style={{position:"absolute",left:65,right:65,top:150,fontSize:76,fontWeight:900,color:TEXT,lineHeight:1.12,overflowWrap:"anywhere"}}>{SCENES[0].title || SCENES[0].name || "EDUCATION"}</div>
               <div style={{position:"absolute",left:65,bottom:85,color:"#35e0ff",fontSize:42,fontWeight:800}}>हिंदी · PRACTICAL GUIDE</div>
             </AbsoluteFill>
           );
@@ -170,13 +168,13 @@ jobs:
               im.verify()
           assert (p/"daily-thumbnail.png").stat().st_size<=2000000
           topic=review["candidate"]["title"]
-          title=topic[:77].rstrip()+" | Hindi AI Guide"
+          title=topic[:77].rstrip()+" | Hindi Guide"
           items=chapters(report,draft)
-          tags=list(dict.fromkeys([topic[:80],"AI Hindi","AI tutorial","KATARIA VERSE","Artificial Intelligence","Hindi tech guide"]+[s["title"][:45] for s in draft["scenes"] if s.get("title")]))
+          tags=list(dict.fromkeys([topic[:80],review["candidate"].get("category","Education"),"Hindi education","KATARIA VERSE","Hindi guide"]+[s["title"][:45] for s in draft["scenes"] if s.get("title")]))
           selected=[]
           for t in tags:
               if tag_cost(selected+[t])<=490 and len(selected)<25: selected.append(t)
-          hashtags=["#AI","#HindiTutorial","#Tech","#ArtificialIntelligence","#KatariaVerse"]
+          hashtags=["#"+re.sub(r"[^A-Za-z0-9]","",review["candidate"].get("category","Education")),"#Hindi","#Education","#KatariaVerse"]
           description=topic+"\n\nइस वीडियो में विषय को हिंदी में समझाया गया है।\nOfficial source: "+review["candidate"]["url"]+"\n\nSubscribe to KATARIA VERSE.\n\nChapters\n"+format_chapters(items)+"\n\n"+" ".join(hashtags)
           assert len(title)<=100 and len(description.encode())<=5000
           metadata=dict(title=title,description=description,tags=selected,hashtags=hashtags,chapters=items,source=review["candidate"]["url"])
