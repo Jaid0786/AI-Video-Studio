@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -23,6 +24,11 @@ def main():
     day = datetime.now(timezone(timedelta(hours=5, minutes=30))).date().isoformat()
     history = json.loads(Path("data/production_long_history.json").read_text())
     uploads = json.loads(Path("data/long_upload_history.json").read_text())["uploads"]
+    run_id = os.environ.get("PRODUCTION_RUN_ID")
+    if run_id:
+        days = [d for d, slot in history.items() if str(slot["run_id"]) == run_id]
+        if len(days) != 1: raise RuntimeError("Expected exactly one production slot for completed run")
+        day = days[0]
     sha, record = select(history, uploads, day)
     c = Credentials(None, refresh_token=os.environ["YOUTUBE_REFRESH_TOKEN"], token_uri="https://oauth2.googleapis.com/token", client_id=os.environ["YOUTUBE_CLIENT_ID"], client_secret=os.environ["YOUTUBE_CLIENT_SECRET"])
     yt = build("youtube", "v3", credentials=c, cache_discovery=False)
@@ -33,15 +39,20 @@ def main():
             raise RuntimeError("Channel mismatch")
         return items[0]
     video = read()
-    if video["processingDetails"]["processingStatus"] != "succeeded":
-        raise RuntimeError("Processing incomplete")
+    for attempt in range(50):
+        state = video["processingDetails"]["processingStatus"]
+        if state == "succeeded": break
+        if state != "processing" or not a.publish: raise RuntimeError("Processing incomplete: "+state)
+        time.sleep(60)
+        video = read()
+    else: raise RuntimeError("Processing timeout; video remains private")
     if video["status"]["privacyStatus"] not in ("private", "public"):
         raise RuntimeError("Unexpected privacy")
     if not a.publish:
         print("Dry run passed; no privacy change")
         return
     if video["status"]["privacyStatus"] == "private":
-        yt.videos().update(part="status", body={"id":record["video_id"],"status":{"privacyStatus":"public","selfDeclaredMadeForKids":False}}).execute()
+        yt.videos().update(part="status", body={"id":record["video_id"],"status":{**{k:video["status"][k] for k in ("selfDeclaredMadeForKids","license","embeddable","publicStatsViewable") if k in video["status"]},"privacyStatus":"public"}}).execute()
     if read()["status"]["privacyStatus"] != "public":
         raise RuntimeError("Public status not confirmed")
     history[day].update(status="published",video_id=record["video_id"],video_sha256=sha)
