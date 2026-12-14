@@ -6,5 +6,12 @@
     "status": "uploaded",
     "run_id": "49109736626",
     "video_id": "T5Fxx1KM7a0"
+  },
+  "2026-12-14": {
+    "title": "Kazakhstan Joins Artemis Accords as NASA Reaches Record Signing Year",
+    "url": "https://www.nasa.gov/news-release/kazakhstan-joins-artemis-accords-as-nasa-reaches-record-signing-year/",
+    "script_sha256": "13bd8b3ce6655013560a8880edd478fe8666bd4f72b19aa80906e59a01daac64",
+    "status": "reserved",
+    "run_id": "49195504307"
   }
 }
