@@ -13,5 +13,12 @@
     "script_sha256": "13bd8b3ce6655013560a8880edd478fe8666bd4f72b19aa80906e59a01daac64",
     "status": "reserved",
     "run_id": "49195504307"
+  },
+  "2026-12-15": {
+    "title": "Podcast: Programming nanoparticles to build new materials",
+    "url": "https://www.nsf.gov/news/podcast-programming-nanoparticles-build-new-materials",
+    "script_sha256": "6aeaee2b04d749a5dff88fe0f68fbfe305a8680c71614791edd77984b0fa2f8d",
+    "status": "reserved",
+    "run_id": "49540370899"
   }
 }
