@@ -62,14 +62,14 @@
       "video_id": "_5O_fQGvZL0"
     },
     "2879d6704c1a0106dc9cb80d45f48b86706d89fb6af5b410bce178afaef7f3e1": {
-      "status": "pending",
+      "status": "uploaded",
       "run_id": "50053240499",
       "artifact_id": "17121638643",
       "title": "PerfectTed is making AI everyone\u2019s advantage | Hindi Guide",
       "created_at": "2026-12-17T13:41:10.210784+00:00",
       "privacy": "private",
       "thumbnail": "pending",
-      "video_id": null
+      "video_id": "5gAc30oOZ7g"
     }
   },
   "rejected_uploads": [
