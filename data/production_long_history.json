@@ -20,5 +20,12 @@
     "script_sha256": "6aeaee2b04d749a5dff88fe0f68fbfe305a8680c71614791edd77984b0fa2f8d",
     "status": "reserved",
     "run_id": "49540370899"
+  },
+  "2026-12-17": {
+    "title": "PerfectTed is making AI everyone’s advantage",
+    "url": "https://openai.com/business/customer-stories/perfectted",
+    "script_sha256": "313334937d1a5891d7647164916406fd0f60748f818eb33c71d94f8003fb3063",
+    "status": "reserved",
+    "run_id": "50053240499"
   }
 }
