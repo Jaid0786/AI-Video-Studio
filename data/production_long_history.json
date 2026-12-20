@@ -22,7 +22,7 @@
     "run_id": "49540370899"
   },
   "2026-12-17": {
-    "title": "PerfectTed is making AI everyone’s advantage",
+    "title": "PerfectTed is making AI everyone\u2019s advantage",
     "url": "https://openai.com/business/customer-stories/perfectted",
     "script_sha256": "313334937d1a5891d7647164916406fd0f60748f818eb33c71d94f8003fb3063",
     "status": "reserved",
@@ -41,7 +41,9 @@
     "title": "Tilt-Wing Test Rig Test 1 (TWTR1) Performance Data",
     "url": "https://www.nasa.gov/directorates/armd/aavp/armd-aavp-rvlt/tilt-wing-test-rig-test-1-twtr1-performance-data/",
     "script_sha256": "1f626c9b436102ab8c38e208f48ef88c69de133451544473bcb19f4d59ff9cfd",
-    "status": "reserved",
-    "run_id": "50625366696"
+    "status": "published",
+    "run_id": "50625366696",
+    "video_id": "jCK-FpGcoTQ",
+    "video_sha256": "63642c3ec15d08a95521d794de649f20524f219d77eae7210733d83c7000cda5"
   }
 }
