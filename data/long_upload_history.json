@@ -82,14 +82,14 @@
       "video_id": "ydLaf10P6Mo"
     },
     "63642c3ec15d08a95521d794de649f20524f219d77eae7210733d83c7000cda5": {
-      "status": "pending",
+      "status": "uploaded",
       "run_id": "50625366696",
       "artifact_id": "17368948736",
       "title": "Tilt-Wing Test Rig Test 1 (TWTR1) Performance Data | Hindi Guide",
       "created_at": "2026-12-20T13:58:28.474923+00:00",
       "privacy": "private",
       "thumbnail": "pending",
-      "video_id": null
+      "video_id": "jCK-FpGcoTQ"
     }
   },
   "rejected_uploads": [
