@@ -102,14 +102,14 @@
       "video_id": "wnhd-1yl2vs"
     },
     "585559fc15163871d76049a055aeff4be2ae64f1b49c3c5b0b5b9c5a6051201e": {
-      "status": "pending",
+      "status": "uploaded",
       "run_id": "51585388311",
       "artifact_id": "17772526401",
       "title": "Animating worlds | Hindi Guide",
       "created_at": "2026-12-24T13:41:59.785854+00:00",
       "privacy": "private",
       "thumbnail": "pending",
-      "video_id": null
+      "video_id": "Ue8neRMxCXA"
     }
   },
   "rejected_uploads": [
