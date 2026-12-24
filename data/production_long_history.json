@@ -22,7 +22,7 @@
     "run_id": "49540370899"
   },
   "2026-12-17": {
-    "title": "PerfectTed is making AI everyone\u2019s advantage",
+    "title": "PerfectTed is making AI everyone’s advantage",
     "url": "https://openai.com/business/customer-stories/perfectted",
     "script_sha256": "313334937d1a5891d7647164916406fd0f60748f818eb33c71d94f8003fb3063",
     "status": "reserved",
@@ -54,5 +54,12 @@
     "run_id": "50801023435",
     "video_id": "wnhd-1yl2vs",
     "video_sha256": "1d84e9902ae10701c60b3f2ccf812fd344784ee6912f7fe4e9f46ad234fb96db"
+  },
+  "2026-12-24": {
+    "title": "Animating worlds",
+    "url": "https://openai.com/index/animating-worlds",
+    "script_sha256": "809385b17b585c5a352cc705b1c5695fce47f5540ee5d6095ede162b347e98ce",
+    "status": "reserved",
+    "run_id": "51585388311"
   }
 }
