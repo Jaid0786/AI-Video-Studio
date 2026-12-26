@@ -22,7 +22,7 @@
     "run_id": "49540370899"
   },
   "2026-12-17": {
-    "title": "PerfectTed is making AI everyone\u2019s advantage",
+    "title": "PerfectTed is making AI everyone’s advantage",
     "url": "https://openai.com/business/customer-stories/perfectted",
     "script_sha256": "313334937d1a5891d7647164916406fd0f60748f818eb33c71d94f8003fb3063",
     "status": "reserved",
@@ -63,5 +63,12 @@
     "run_id": "51585388311",
     "video_id": "Ue8neRMxCXA",
     "video_sha256": "585559fc15163871d76049a055aeff4be2ae64f1b49c3c5b0b5b9c5a6051201e"
+  },
+  "2026-12-26": {
+    "title": "Robert Eggers' 'Werwulf' Is the Filmmaker's 'Darkest Horror Movie' Yet. Before You See It, Catch Up on the Cultural History of Werewolves",
+    "url": "https://www.smithsonianmag.com/history/robert-eggers-werwulf-is-the-filmmakers-darkest-horror-movie-yet-before-you-see-it-catch-up-on-the-cultural-history-of-werewolves-180990077/",
+    "script_sha256": "2934877f50426b8fe12a5272a8d9b7785464ffbfa5c458b3205215c4047942f9",
+    "status": "reserved",
+    "run_id": "51947979360"
   }
 }
