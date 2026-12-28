@@ -22,7 +22,7 @@
     "run_id": "49540370899"
   },
   "2026-12-17": {
-    "title": "PerfectTed is making AI everyone’s advantage",
+    "title": "PerfectTed is making AI everyone\u2019s advantage",
     "url": "https://openai.com/business/customer-stories/perfectted",
     "script_sha256": "313334937d1a5891d7647164916406fd0f60748f818eb33c71d94f8003fb3063",
     "status": "reserved",
@@ -72,17 +72,19 @@
     "run_id": "51947979360"
   },
   "2026-12-27": {
-    "title": "NASA’s MoonFall Lunar Drones Taking Shape at JPL",
+    "title": "NASA\u2019s MoonFall Lunar Drones Taking Shape at JPL",
     "url": "https://www.nasa.gov/missions/moonfall/nasas-moonfall-lunar-drones-taking-shape-at-jpl/",
     "script_sha256": "65e195b3797ec8782389b40255bebf86bf42c067d518d9675f718a159984c869",
     "status": "reserved",
     "run_id": "52108792131"
   },
   "2026-12-28": {
-    "title": "NASA’s Curiosity Mars Rover Becomes Longest-Operating Surface Mission",
+    "title": "NASA\u2019s Curiosity Mars Rover Becomes Longest-Operating Surface Mission",
     "url": "https://www.nasa.gov/missions/mars-science-laboratory/curiosity-rover/nasas-curiosity-mars-rover-becomes-longest-operating-surface-mission/",
     "script_sha256": "5f53a9f005bbc33763fe65cef81c80b77fefd7d17005a35850eb4a5aafc2b2c3",
-    "status": "reserved",
-    "run_id": "52295354587"
+    "status": "published",
+    "run_id": "52295354587",
+    "video_id": "by5RMfL44-I",
+    "video_sha256": "f93d11b16248eda566e0d1c7eefdc597db674a7df04366ef430220e93466bc00"
   }
 }
