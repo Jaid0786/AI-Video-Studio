@@ -132,14 +132,14 @@
       "video_id": "by5RMfL44-I"
     },
     "c0ee1be22843efab31c319a9905a24dac4de75607127deb0c9f0377c6ef74ecd": {
-      "status": "pending",
+      "status": "uploaded",
       "run_id": "52964945280",
       "artifact_id": "18333574019",
       "title": "60 of our biggest announcements in 2026 | Hindi Guide",
       "created_at": "2026-12-31T13:44:19.818096+00:00",
       "privacy": "private",
       "thumbnail": "pending",
-      "video_id": null
+      "video_id": "2gFgoGLQT48"
     }
   },
   "rejected_uploads": [
